@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolli Varshith — Developer</title>
+<meta name="description" content="Kolli Varshith — full-stack developer. MERN, microservices, AI agents. Final-year B.Tech CSE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: editorial and confident — a fashion-magazine cover that happens to be an engineer's portfolio.
+   IDEA: a printed poster: one giant word, the person standing in front of it, then stacked "plates" of work.
+   PICTURE: grayscale cut-out photo over a full-width DEVELOPER wordmark that shifts with the cursor.
+   COLOUR and TYPE: paper, ink and one signal red used only for dots, hovers and the call to action; Anton display + Inter text.
+   LAYOUT: light hero → dark statement → sticky stacked project plates → fan deck → process → recognition list → contact → giant name. */
+:root{color-scheme:light;--paper:#efede8;--paper2:#e4e1da;--ink:#0c0c0c;--ink2:#161616;--mute:#6b6a66;--mute2:#9b9a95;--line:#cfccc4;--dline:#2a2a2a;--red:#e8291c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.d{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--red);vertical-align:.08em}
+.label{font-size:14px;font-weight:600;color:var(--mute)}
+.dark{background:var(--ink);color:#f2f0eb}.dark .label{color:var(--mute2)}
+/* cursor */
+.cur{position:fixed;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--red);pointer-events:none;z-index:100;transform:translate(-50%,-50%);
+  display:grid;place-items:center;color:#fff;font:600 12px Inter,sans-serif;transition:width .3s,height .3s,opacity .3s;opacity:0}
+.cur.big{width:84px;height:84px}.cur span{opacity:0;transition:opacity .2s}.cur.big span{opacity:1}
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,backdrop-filter .3s}
+header.s{background:rgba(239,237,232,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header.inv{color:#f2f0eb}header.inv.s{background:rgba(12,12,12,.78)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(4vw,16px);max-width:1400px;margin:0 auto}
+.logo{font:400 26px Anton,sans-serif;text-decoration:none;letter-spacing:.01em}
+.nl{display:flex;gap:28px;font-size:15px;font-weight:500}.nl a{text-decoration:none;position:relative;padding:10px 0}
+.nl a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s}
+.nl a:hover::after{transform:scaleX(1);transform-origin:left}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#f2f0eb;text-decoration:none;font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit;transition:transform .3s}
+header.inv .pill,.dark .pill{background:#f2f0eb;color:var(--ink)}
+.pill.r{background:var(--red);color:#fff}
+.pill:hover{transform:translateY(-2px)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+/* hero */
+.hero{position:relative;height:max(640px,min(100svh,940px));overflow:hidden;background:var(--paper)}
+.hero .word{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:min(22.5vw,330px);white-space:nowrap;color:var(--ink);will-change:transform;user-select:none}
+.hero .me{position:absolute;left:50%;bottom:0;height:80%;max-height:760px;transform:translateX(-50%);will-change:transform;z-index:2}
+.hero .me img{height:100%;width:auto;display:block;filter:grayscale(1) contrast(1.08) brightness(1.02);transition:filter .8s}
+.hero .me:hover img{filter:grayscale(0) contrast(1.02)}
+.htop{position:absolute;top:96px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:15px;font-weight:500}
+.hb{position:absolute;bottom:32px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.intro{max-width:330px;font-size:16px;color:var(--ink2);background:rgba(239,237,232,.72);backdrop-filter:blur(6px);padding:14px 16px;border-radius:14px}
+.avail{background:var(--ink);color:#f2f0eb;border-radius:18px;padding:18px 20px;width:250px}
+.avail b{display:block;font:400 44px/1 Anton,sans-serif;margin:6px 0 2px}
+.avail small{color:var(--mute2);font-size:13px}
+.scrollcue{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;font-size:12px;color:var(--mute);display:none}
+/* marquee */
+.mq{overflow:hidden;border-block:1px solid var(--dline);padding:22px 0;background:var(--ink);color:#f2f0eb}
+.mq .track{display:flex;gap:48px;width:max-content;animation:mq 38s linear infinite;font:400 clamp(28px,3.6vw,48px)/1 Anton,sans-serif;text-transform:uppercase}
+.mq .track span{display:flex;align-items:center;gap:48px;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* statement */
+.state{padding:clamp(80px,12vw,170px) 0}
+.state p{font:400 clamp(30px,4.6vw,66px)/1.04 Anton,sans-serif;text-transform:uppercase;margin:24px 0 0;max-width:22ch}
+.state p span{opacity:.16;transition:opacity .4s}.state p span.on{opacity:1}
+.state p em{font-style:normal;color:var(--red)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--dline)}
+.facts div{padding:24px 18px 0 0}.facts b{display:block;font:400 clamp(40px,5vw,72px)/1 Anton,sans-serif}.facts span{color:var(--mute2);font-size:14px}
+/* works */
+.works{padding:clamp(80px,10vw,140px) 0 40px}
+.wh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+.wh h2{font-size:clamp(84px,17vw,250px);margin:0}
+.wh h2 sup{font-size:.22em;vertical-align:top;color:var(--red);margin-left:.15em}
+.wh p{max-width:360px;color:var(--mute);margin:0 0 18px}
+.plates{display:grid;gap:28px}
+.plate{position:sticky;top:88px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,44px);background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,40px);min-height:520px;box-shadow:0 -24px 60px -40px rgba(0,0,0,.35)}
+.plate.k{background:var(--ink);color:#f2f0eb;border-color:var(--ink)}
+.plate .cat{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:var(--mute)}.plate.k .cat{color:var(--mute2)}
+.plate h3{font-size:clamp(40px,5.2vw,78px);margin:18px 0 16px}
+.plate .desc{font-size:17px;max-width:52ch;margin:0 0 18px;color:var(--ink2)}.plate.k .desc{color:#d6d4cf}
+.plate ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}
+.plate li{padding-left:22px;position:relative;font-size:15px;color:var(--mute)}.plate.k li{color:var(--mute2)}
+.plate li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:1px;background:var(--red)}
+.plate li strong{color:var(--ink);font-weight:600}.plate.k li strong{color:#f2f0eb}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.tags span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 12px}.plate.k .tags span{border-color:var(--dline)}
+.plinks{display:flex;gap:10px;flex-wrap:wrap}
+.ghost{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid currentColor;text-decoration:none;font-weight:600;font-size:15px}
+.viz{position:relative;border-radius:20px;overflow:hidden;background:var(--paper2);display:flex;flex-direction:column;justify-content:space-between;padding:24px;min-height:300px}
+.plate.k .viz{background:#1b1b1b}
+.viz.r{background:var(--red);color:#fff}
+.viz .big{font:400 clamp(64px,8vw,128px)/.9 Anton,sans-serif;text-transform:uppercase}
+.viz .big small{display:block;font:500 15px/1.4 Inter,sans-serif;text-transform:none;opacity:.8;margin-top:10px;max-width:28ch}
+.chain{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.chain span{font-size:13px;font-weight:600;background:rgba(255,255,255,.9);color:var(--ink);border-radius:8px;padding:6px 10px;position:relative}
+.plate.k .viz:not(.r) .chain span{background:#2a2a2a;color:#f2f0eb}
+.chain span:nth-child(2){margin-left:24px}.chain span:nth-child(3){margin-left:48px}.chain span:nth-child(4){margin-left:72px}.chain span:nth-child(5){margin-left:96px}
+/* deck */
+.deck-s{padding:clamp(80px,10vw,140px) 0}
+.deck-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.deck-h h2{font-size:clamp(48px,7vw,104px);margin:10px 0 0}
+.deck-h p{color:var(--mute2);max-width:340px;margin:0}
+.deck{position:relative;height:440px;margin-top:56px;display:flex;justify-content:center}
+.card{position:absolute;bottom:0;width:230px;height:320px;border-radius:20px;background:#1b1b1b;border:1px solid var(--dline);padding:20px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#f2f0eb;
+  transform-origin:50% 120%;transition:transform .6s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}
+.card:hover{background:var(--red);border-color:var(--red)}
+.card .cn{font:400 34px/1 Anton,sans-serif;text-transform:uppercase}
+.card p{margin:8px 0 0;font-size:14px;color:#bdbbb6}.card:hover p{color:#fff}
+.card .go{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.card .ini{font:400 92px/1 Anton,sans-serif;color:#2b2b2b;transition:color .3s}.card:hover .ini{color:rgba(255,255,255,.25)}
+/* process */
+.proc{padding:clamp(80px,10vw,130px) 0;border-top:1px solid var(--line)}
+.proc h2{font-size:clamp(44px,6vw,88px);margin:12px 0 48px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink)}
+.step{padding:22px 22px 0 0;border-right:1px solid var(--line);margin-right:22px}.step:last-child{border-right:0}
+.step h3{font-size:34px;margin:0 0 10px}.step p{margin:0;color:var(--mute);font-size:15px}
+.step .dot{margin-bottom:16px}
+/* recognition */
+.rec{padding:clamp(80px,10vw,130px) 0}
+.rec h2{font-size:clamp(44px,6vw,88px);margin:12px 0 40px}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:20px;align-items:center;padding:26px 8px;border-top:1px solid var(--line);overflow:hidden;isolation:isolate}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.row:hover{color:#f2f0eb}.row:hover::before{transform:scaleY(1)}
+.row h3{font-size:clamp(26px,3vw,40px);margin:0}.row p{margin:0;color:var(--mute);font-size:15px}.row:hover p{color:var(--mute2)}
+.row .res{font:400 clamp(22px,2.4vw,32px)/1 Anton,sans-serif;text-transform:uppercase;white-space:nowrap}
+.row .res.w{color:var(--red)}
+.edu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:56px;padding:28px;border-radius:24px;background:var(--paper2)}
+.edu h3{font:400 clamp(28px,3vw,42px)/1 Anton,sans-serif;text-transform:uppercase;margin:8px 0 8px}.edu p{margin:0;color:var(--mute)}
+.edu .g{font:400 clamp(64px,8vw,110px)/.85 Anton,sans-serif;text-align:right}.edu .g small{font-size:.3em;color:var(--mute)}
+/* contact */
+.contact{padding:clamp(90px,12vw,170px) 0 0}
+.contact h2{font-size:clamp(64px,13vw,200px);margin:14px 0 0}
+.contact h2 .g{color:#3a3a3a;display:block}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;margin-top:56px;padding-bottom:70px;border-bottom:1px solid var(--dline)}
+.mail{font:600 clamp(20px,2.6vw,32px) Inter,sans-serif;margin:10px 0 22px;overflow-wrap:anywhere}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.soc{display:grid;gap:0}
+.soc a{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;padding:18px 0;border-bottom:1px solid var(--dline);font-size:18px;font-weight:600;transition:padding .3s,color .3s}
+.soc a:first-child{border-top:1px solid var(--dline)}
+.soc a:hover{padding-left:12px;color:var(--red)}
+.soc small{color:var(--mute2);font-weight:400;font-size:14px}
+.giant{font:400 min(15.4vw,232px)/.82 Anton,sans-serif;text-transform:uppercase;white-space:nowrap;margin:40px 0 0;letter-spacing:-.01em;overflow:hidden}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 28px;color:var(--mute2);font-size:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--red);color:#fff;padding:12px 22px;border-radius:999px;font-weight:600;opacity:0;transition:all .3s;z-index:90;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:980px){.plate{grid-template-columns:minmax(0,1fr);position:relative;top:0}.facts,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step{margin-bottom:28px}.cgrid{grid-template-columns:minmax(0,1fr)}.nl{display:none}}
+@media(max-width:700px){
+  .hero{height:auto;min-height:0;padding-top:150px}
+  .hero .word{position:relative;left:auto;top:auto;transform:none;display:block;text-align:center;font-size:21vw;margin-top:10px}
+  .hero .me{position:relative;left:auto;transform:none;height:auto;margin:-11vw auto 0;width:78%;max-width:380px}
+  .hero .me img{width:100%;height:auto}
+  .htop{top:88px;flex-direction:column;gap:2px;padding:0 16px}
+  .hb{position:relative;bottom:auto;flex-direction:column;align-items:stretch;padding:20px 16px 28px;background:var(--paper)}
+  .intro{max-width:none;background:none;padding:0}.avail{width:auto}
+  .row{grid-template-columns:minmax(0,1fr)}.edu{grid-template-columns:minmax(0,1fr)}.edu .g{text-align:left}
+  .deck{height:auto;display:flex;gap:12px;overflow-x:auto;justify-content:flex-start;padding-bottom:12px;scroll-snap-type:x mandatory}
+  .card{position:relative;flex:none;transform:none!important;scroll-snap-align:start}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cur{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.state p span{opacity:1}}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"><span id="curt">View</span></div>
+
+<header id="hdr">
+  <nav>
+    <a class="logo" href="#top">KV<span style="color:var(--red)">.</span></a>
+    <div class="nl"><a href="#about">About</a><a href="#works">Works</a><a href="#more">Builds</a><a href="#recognition">Recognition</a></div>
+    <a class="pill" href="#contact"><span class="dot"></span>Hire me</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="wrap htop"><span>Kolli Himaraga Varshith</span><span>Full-stack developer · Guntur, India</span></div>
+    <div class="word d" id="word">Developer</div>
+    <div class="me" id="me" data-cur="Hi!"><img src="me.webp" alt="Portrait of Kolli Varshith" width="574" height="679"></div>
+    <div class="wrap hb">
+      <p class="intro">I build full-stack products end to end — React fronts, Node services, Redis and Postgres underneath, and lately, AI agents.</p>
+      <div class="avail"><span class="label" style="color:var(--mute2)"><span class="dot"></span>&nbsp; Open to work · 2027 grad</span><b>SDE</b><small>Internships &amp; full-time roles</small></div>
+    </div>
+  </section>
+
+  <div class="mq" aria-hidden="true"><div class="track" id="mq"></div></div>
+
+  <section class="dark state" id="about">
+    <div class="wrap">
+      <div class="label rv">About</div>
+      <p id="statement">I'm a final-year CS student who likes the hard part — <em>systems</em> that stay fast, apps people actually use, and code that ships to production.</p>
+      <div class="facts">
+        <div class="rv"><b data-count="8.86" data-dec="2">0</b><span>CGPA out of 10</span></div>
+        <div class="rv"><b data-count="13" data-suf="+">0</b><span>Projects live on Vercel</span></div>
+        <div class="rv"><b>1st</b><span>OptiQuest DSA contest</span></div>
+        <div class="rv"><b data-count="6">0</b><span>Microservices in one build</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="works" id="works">
+    <div class="wrap">
+      <div class="wh"><h2 class="d rv">Works<sup>(05)</sup></h2><p class="rv">Five builds I'd walk an interviewer through — from live voice AI to a six-service marketplace.</p></div>
+      <div class="plates" id="plates"></div>
+    </div>
+  </section>
+
+  <section class="dark deck-s" id="more">
+    <div class="wrap">
+      <div class="deck-h"><div><div class="label rv">The rest of the deck</div><h2 class="d rv">More builds</h2></div><p class="rv">Smaller apps and experiments, all deployed. Hover to fan the deck, click a card to open it live.</p></div>
+      <div class="deck" id="deck"></div>
+    </div>
+  </section>
+
+  <section class="proc">
+    <div class="wrap">
+      <div class="label rv">Process</div>
+      <h2 class="d rv">From idea to launch<span style="color:var(--red)">.</span></h2>
+      <div class="steps">
+        <div class="step rv"><span class="dot"></span><h3 class="d">Plan</h3><p>Pin down the users, the data and the one thing it must do well before writing code.</p></div>
+        <div class="step rv"><span class="dot"></span><h3 class="d">Design</h3><p>Sketch screens in Figma and draw the system — services, queues, where the cache sits.</p></div>
+        <div class="step rv"><span class="dot"></span><h3 class="d">Build</h3><p>React and Node in small pieces, JWT auth from day one, tested in Postman as I go.</p></div>
+        <div class="step rv"><span class="dot"></span><h3 class="d">Ship</h3><p>Deploy to Vercel and Render, watch it run, fix what real usage breaks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rec" id="recognition" style="padding-top:0">
+    <div class="wrap">
+      <div class="label rv">Recognition</div>
+      <h2 class="d rv">Contests &amp; hackathons</h2>
+      <div id="rows"></div>
+      <div class="edu rv">
+        <div><span class="label">Education</span><h3>B.Tech, Computer Science &amp; Engineering</h3><p>R.V.R &amp; J.C College of Engineering, Guntur · 2023 – 2027</p></div>
+        <div class="g">8.86<small> / 10</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark contact" id="contact">
+    <div class="wrap">
+      <div class="label rv"><span class="dot"></span>&nbsp; Contact</div>
+      <h2 class="d rv">Let's build<span class="g">something<span style="color:var(--red)">.</span></span></h2>
+      <div class="cgrid">
+        <div class="rv">
+          <div class="label">Email me — I reply fast</div>
+          <div class="mail" id="email">kollivarshith123@gmail.com</div>
+          <div class="btns"><button class="pill r" id="copy" type="button">Copy email</button><a class="ghost" href="mailto:kollivarshith123@gmail.com">Open mail app</a><a class="ghost" href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a></div>
+        </div>
+        <div class="soc rv">
+          <a href="https://github.com/Varshith-092006" target="_blank" rel="noopener" data-cur="Open">GitHub <small>Varshith-092006 ↗</small></a>
+          <a href="https://linkedin.com/in/varshith-kolli" target="_blank" rel="noopener" data-cur="Open">LinkedIn <small>in/varshith-kolli ↗</small></a>
+          <a href="resume.pdf" target="_blank" rel="noopener" data-cur="Open">Resume <small>One page · PDF ↗</small></a>
+        </div>
+      </div>
+      <div class="giant" aria-hidden="true">Kolli Varshith<span style="color:var(--red)">.</span></div>
+      <div class="foot"><span>© 2026 Kolli Himaraga Varshith</span><span>Designed &amp; coded by me · Guntur, India</span></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast">Email copied</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(pointer:fine)').matches;
+const GH = 'https://github.com/Varshith-092006/';
+
+const plates = [
+  {cat:'Voice AI · Full-stack', t:'AI Interview Prep', k:false, vr:true,
+   d:'A mock interview platform where you talk to an AI interviewer out loud and get a scored report at the end.',
+   pts:['Pick <strong>role, type, difficulty</strong> and number of questions, then interview live by voice through Vapi.','Gemini asks questions <strong>from your own resume</strong> and scores technical, communication and confidence.','JWT auth, transcripts saved in the background, and a <strong>Recharts dashboard</strong> of progress.'],
+   tags:['React','Node.js','MongoDB','Vapi AI','Gemini','JWT'], big:'Live voice', sm:'Real-time spoken interviews with scored feedback.',
+   chain:['React','Node API','Vapi voice','Gemini','MongoDB'], live:'https://interview-prep-seven-coral.vercel.app', code:GH+'Interview-Prep'},
+  {cat:'Microservices · Marketplace', t:'E-Commerce Platform', k:true,
+   d:'A multi-role marketplace with a customer store, a seller portal and an admin console, behind one API gateway.',
+   pts:['Express gateway routing to <strong>six services</strong> — identity, catalog, orders, payments, fulfillment, notifications.','Each service owns its <strong>own PostgreSQL database</strong>; events flow through <strong>Kafka</strong>, hot data in Redis.','Razorpay + COD checkout, inventory reservations, shipments and returns, all in <strong>Docker Compose</strong>.'],
+   tags:['Node.js 20','React','PostgreSQL','Kafka','Redis','Docker','Nginx'], big:'6 services', sm:'Three apps, one gateway, six isolated databases.',
+   chain:['Store · Seller · Admin','API gateway','Orders ⇄ Payments','Kafka events','Postgres ×6'], code:GH+'E-Commerce'},
+  {cat:'AI agents · Research', t:'MAS — Agent Dev Team', k:false,
+   d:'A multi-agent system that turns a plain-English requirement into working Python code — while spending as few LLM calls as possible.',
+   pts:['Manager, Router, Architect, Developer, Tester and Reviewer agents run on a <strong>state machine</strong> with a reflection loop.','A <strong>zero-LLM router</strong>, AST repair and smoke checks skip the Reviewer call when code passes first try.','Benchmarked against <strong>ChatDev</strong> on a 20-task suite for completeness, executability and quality.'],
+   tags:['Python','Gemini API','PostgreSQL','pytest'], big:'6 agents', sm:'Cost-aware code generation, tested against ChatDev.',
+   chain:['Requirement','Router','Architect','Developer','Tester → Reviewer'], code:GH+'MAS'},
+  {cat:'Distributed systems', t:'URL Shortener', k:true, vr:true,
+   d:'A URL shortener split into a redirect service and an analytics service, connected by a Redis queue.',
+   pts:['Links <strong>cached in Redis</strong> so most redirects never touch the database.','Visits counted off a <strong>Redis queue</strong> in the background, so redirects stay fast.','Custom codes, <strong>100 req/min rate limit</strong> per link, and a top-10 dashboard.'],
+   tags:['Node.js','Express','React','MongoDB','Redis'], big:'100/min', sm:'Per-link rate limit, enforced in Redis.',
+   chain:['React','url-service','Redis cache + queue','analytics-service','MongoDB'], live:'https://urlshortener-two-henna.vercel.app', code:GH+'urlshortener'},
+  {cat:'Maps · Real-time', t:'Emergency Service Locator', k:false,
+   d:'Helps people find the nearest hospital, police station or fire station fast — and raise an SOS when it matters.',
+   pts:['Live <strong>Leaflet map</strong> of nearby services with Google Maps directions and debounced search.','<strong>SOS alert tracking</strong> with an admin panel for users, alerts and analytics.','JWT auth with <strong>role-based access</strong>, rate limiting and Socket.IO on the backend.'],
+   tags:['React 18','Vite','Leaflet','Node.js','MongoDB','Socket.IO'], big:'SOS', sm:'Nearest help on a live map, one tap away.',
+   chain:['React + Leaflet','Express API','Role-based auth','Socket.IO','MongoDB'], live:'https://emergency-service-lilac.vercel.app', code:GH+'Emergency-Service'}
+];
+const deck = [
+  ['Ember & Ash','Cinematic restaurant site — Next.js, GSAP, Framer Motion, Lenis.','https://restaurant-wtkt.vercel.app'],
+  ['Chat App','Messaging app built with JavaScript.','https://chat-app-omega-olive.vercel.app'],
+  ['RESQ','Rescue and response web app.','https://resq-rouge.vercel.app'],
+  ['Food Del','Food delivery app with menu and cart.','https://food-del-rust.vercel.app'],
+  ['Spotify','Music player UI clone.','https://spotify-pink-one.vercel.app'],
+  ['GPS Track','Location tracking app in React.','https://gps-track-smoky.vercel.app'],
+  ['Rupajna','Hackathon build.','https://rupajna-hackathon.vercel.app'],
+  ['Todos','Task app — the classic, done cleanly.','https://todos-kohl-eta.vercel.app']
+];
+const rows = [
+  ['OptiQuest DSA Contest','Competitive data structures & algorithms contest.','1st place',1],
+  ['Cyber Security Talent Hunt','Security-focused talent hunt.','3rd prize',1],
+  ['Odoo Hackathon','National-level — built a working prototype with my team under time limits.','Participant',0],
+  ['Agentathon · GDG Hyderabad','AI hackathon by Google Developer Groups — built an AI-based solution.','Participant',0]
+];
+const skills = ['React','Node.js','Express','MongoDB','PostgreSQL','Redis','Kafka','Docker','Tailwind','Socket.IO','JWT','Java','Python','Gemini'];
+
+/* render */
+$('#mq').innerHTML = [0,1].map(()=>`<span>${skills.map(s=>`${s} <i class="dot" style="font-size:.5em"></i>`).join(' ')}</span>`).join('');
+$('#plates').innerHTML = plates.map(p=>`
+  <article class="plate ${p.k?'k':''}">
+    <div>
+      <div class="cat"><span class="dot"></span>${p.cat}</div>
+      <h3 class="d">${p.t}</h3>
+      <p class="desc">${p.d}</p>
+      <ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+      <div class="plinks">${p.live?`<a class="pill r" href="${p.live}" target="_blank" rel="noopener" data-cur="Live">Live site ↗</a>`:''}<a class="ghost" href="${p.code}" target="_blank" rel="noopener" data-cur="Code">Source code</a></div>
+    </div>
+    <div class="viz ${p.vr?'r':''}">
+      <div class="chain">${p.chain.map(c=>`<span>${c}</span>`).join('')}</div>
+      <div class="big">${p.big}<small>${p.sm}</small></div>
+    </div>
+  </article>`).join('');
+$('#deck').innerHTML = deck.map(c=>`<a class="card" href="${c[2]}" target="_blank" rel="noopener" data-cur="Open"><div><div class="cn">${c[0]}</div><p>${c[1]}</p></div><div class="ini">${c[0][0]}</div><div class="go"><span>Live on Vercel</span><span>↗</span></div></a>`).join('');
+$('#rows').innerHTML = rows.map(r=>`<div class="row rv"><h3 class="d">${r[0]}</h3><p>${r[1]}</p><div class="res ${r[3]?'w':''}">${r[2]}</div></div>`).join('');
+const st = $('#statement');
+st.innerHTML = st.innerHTML.split(/(<em>.*?<\/em>|\s+)/).filter(w=>w&&w.trim()).map(w=>`<span>${w}</span>`).join(' ');
+
+/* fan deck layout */
+const cards = $$('.card'), deckEl = $('#deck');
+const layout = spread => {
+  if(innerWidth<=700) return;
+  const n=cards.length, mid=(n-1)/2, gap = spread ? Math.min(150, (deckEl.clientWidth-240)/(n-1)) : 26;
+  cards.forEach((c,i)=>{const o=i-mid; c.style.transform=`translateX(${o*gap}px) translateY(${spread?Math.abs(o)*8:Math.abs(o)*4}px) rotate(${o*(spread?3:5)}deg)`; c.style.zIndex=spread?10+i:10+n-Math.abs(Math.round(o))});
+};
+layout(false);
+deckEl.addEventListener('pointerenter',()=>layout(true)); deckEl.addEventListener('pointerleave',()=>layout(false));
+deckEl.addEventListener('focusin',()=>layout(true)); deckEl.addEventListener('focusout',()=>layout(false));
+addEventListener('resize',()=>layout(false));
+
+/* reveal, counters */
+const countUp = el => {
+  const end=parseFloat(el.dataset.count), dec=+(el.dataset.dec||0), suf=el.dataset.suf||'';
+  if(reduce){el.textContent=end.toFixed(dec)+suf;return}
+  const t0=performance.now(); const f=t=>{const k=Math.min(1,(t-t0)/1500),e=1-(1-k)**3; el.textContent=(end*e).toFixed(dec)+suf; if(k<1)requestAnimationFrame(f)}; requestAnimationFrame(f);
+};
+const io = new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return; en.target.classList.add('in'); en.target.querySelectorAll('[data-count]').forEach(countUp); io.unobserve(en.target)}),{threshold:.15});
+$$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms'; io.observe(el)});
+
+/* scroll-driven: hero parallax, statement words, header */
+const word=$('#word'), me=$('#me'), hdr=$('#hdr'), words=$$('#statement span'), darkS=$$('.dark');
+let mx=0,my=0,cx=0,cy=0;
+const onScroll = () => {
+  const y=scrollY;
+  hdr.classList.toggle('s', y>20);
+  const mid=88; hdr.classList.toggle('inv', darkS.some(s=>{const r=s.getBoundingClientRect(); return r.top<mid&&r.bottom>mid}));
+  const r=st.getBoundingClientRect(), p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
+  const on=Math.round(p*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<on));
+};
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+if(fine&&!reduce&&innerWidth>700){
+  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5},{passive:true});
+  const tick=()=>{cx+=(mx-cx)*.06; cy+=(my-cy)*.06; const sy=Math.min(scrollY,900);
+    word.style.transform=`translate(calc(-50% + ${-cx*60 - sy*.25}px), calc(-50% + ${-cy*20}px))`;
+    me.style.transform=`translate(calc(-50% + ${cx*24}px), ${sy*.08}px)`; requestAnimationFrame(tick)};
+  tick();
+}
+
+/* cursor */
+const cur=$('#cur'), curt=$('#curt');
+if(fine&&!reduce){
+  let x=0,y=0,tx=0,ty=0; cur.style.opacity=1;
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY},{passive:true});
+  const loop=()=>{x+=(tx-x)*.2;y+=(ty-y)*.2;cur.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;requestAnimationFrame(loop)}; loop();
+  document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-cur]'); if(t){curt.textContent=t.dataset.cur;cur.classList.add('big')}});
+  document.addEventListener('pointerout',e=>{const t=e.target.closest('[data-cur]'); if(t&&!t.contains(e.relatedTarget))cur.classList.remove('big')});
+}
+
+/* copy */
+const toast=$('#toast');
+$('#copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText('kollivarshith123@gmail.com');toast.textContent='Email copied'}
+  catch(err){const rg=document.createRange();rg.selectNodeContents($('#email'));const s=getSelection();s.removeAllRanges();s.addRange(rg);toast.textContent='Selected — press Ctrl+C'}
+  toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);
+});
+}
+</script>
+</body>
+</html>
