@@ -162,6 +162,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 @keyframes skDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes skBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes skDot{from{opacity:0;translate:0 0}15%{opacity:1}to{opacity:1;translate:96px 0}}
+/* row hover: an ink panel sweeps in from the left (and back out to the left), same idea as the Recognition rows */
+.sk-row{padding:20px 14px;isolation:isolate;transition:color .45s}
+.sk-row::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.sk-row:hover::before{transform:scaleX(1)}
+.sk-row h3,.sk-bar{transition:color .4s,background .4s}
+.sk-row:hover h3{color:#f2f0eb}.sk-row:hover .sk-bar{background:var(--dline)}
+.sk-row:hover .sk-p{color:#f2f0eb;border-color:var(--dline);background:rgba(255,255,255,.04)}
+.sk-row:hover .sk-p img{opacity:.75}.sk-row:hover .sk-p svg{stroke:var(--mute2)}
+.sk-row:hover .sk-p:hover{border-color:#f2f0eb;background:#1b1b1b;box-shadow:0 10px 22px -12px rgba(0,0,0,.8)}
+.sk-row:hover .sk-p img.dk{filter:grayscale(1) invert(1)}.sk-row:hover .sk-p:hover img.dk{filter:invert(1)}
+.sk-row:hover .sk-p:hover img{opacity:1}.sk-row:hover .sk-p:hover svg{stroke:var(--b,var(--red))}
+.sk-p{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .25s,background .35s,color .35s}
 @media(max-width:700px){.sk-row{grid-template-columns:minmax(0,1fr);gap:14px}.sk-bar{display:none}.sk-p{min-height:40px;font-size:14px}}
 
 /* collabs — five cards, five different looks and motions */
@@ -766,9 +778,11 @@ placePlates(); addEventListener('load',placePlates); addEventListener('scroll',s
     ['Tools',[['Git','git'],['GitHub','github'],['Docker','docker'],['Docker Compose','docker'],['Nginx','nginx'],['Postman','postman'],['k6','k6'],['Vercel','vercel'],['Render','render']]],
     ['Concepts',[['DSA','dsa'],['Microservices','micro'],['Event-Driven Architecture','event'],['Caching','cache'],['Load Balancing','lb'],['Rate Limiting','rate']]]
   ];
+  /* near-black logos get inverted while their row is dark */
+  const dark = new Set(['apachekafka','github','jsonwebtokens','openjdk','render','vercel','express','socketdotio']);
   const pill = ([n,k,b],i) => `<span class="sk-p" style="--i:${i}${b?`;--b:${b}`:''}">${ic[k]
     ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`
-    : `<img src="icons/${k}.svg" alt="" width="20" height="20" loading="lazy">`}${n}</span>`;
+    : `<img src="icons/${k}.svg" alt="" width="20" height="20" loading="lazy"${dark.has(k)?' class="dk"':''}>`}${n}</span>`;
   $('#skrows').innerHTML = groups.map(([l,items],r)=>`<div class="sk-row" style="--d:${300+r*140}ms"><h3>${l}</h3><i class="sk-bar" aria-hidden="true"></i><div class="sk-pills">${items.map(pill).join('')}</div><i class="sk-div" aria-hidden="true"></i></div>`).join('');
   const sk = $('#skills');
   if(!reduce && 'IntersectionObserver' in window){
