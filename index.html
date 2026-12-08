@@ -122,13 +122,47 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .card:focus-within{background:var(--red);border-color:var(--red)}
 .card:hover,.card:focus-within{z-index:50!important}
 .card .ini{font:400 92px/1 Anton,sans-serif;color:#2b2b2b;transition:color .3s}.card:hover .ini{color:rgba(255,255,255,.25)}
-/* toolkit (resume skills) */
-.kit{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--dline)}
-.kit .kr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--dline);align-items:baseline}
-.kit h3{font:400 24px/1 Anton,sans-serif;text-transform:uppercase;margin:0;color:var(--mute2)}
-.kit .ch{display:flex;flex-wrap:wrap;gap:8px}
-.kit .ch span{font-size:14px;border:1px solid var(--dline);border-radius:999px;padding:5px 14px;transition:background .25s,color .25s,border-color .25s}
-.kit .ch span:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* skills — label | rule | icon pills, revealed in sequence once, hover handled by CSS transitions */
+.skills{position:relative;padding:clamp(80px,10vw,140px) 0;overflow:hidden;border-bottom:1px solid var(--line)}
+.skills::before,.skills::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(232,41,28,.28);pointer-events:none}
+.skills::before{width:520px;height:520px;right:-260px;top:-300px}.skills::after{width:340px;height:340px;left:-220px;bottom:-240px;border-color:rgba(232,41,28,.18)}
+.sk-eye{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.sk-line{position:relative;display:block;width:96px;height:1px}
+.sk-line::before{content:"";position:absolute;inset:0;background:var(--red);transform-origin:left}
+.sk-line b{position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--red);translate:96px 0}
+.skills h2{font-size:clamp(52px,8vw,124px);margin:18px 0 14px}
+.sk-sub{color:var(--mute);font-size:clamp(16px,1.4vw,19px);margin:0 0 clamp(40px,5vw,64px);max-width:60ch}
+.sk-row{position:relative;display:grid;grid-template-columns:minmax(0,210px) 1px minmax(0,1fr);gap:clamp(18px,2.4vw,34px);align-items:center;padding:20px 0}
+.sk-row h3{font:400 clamp(24px,2.3vw,32px)/1 Anton,sans-serif;text-transform:uppercase;margin:0;color:var(--ink2)}
+.sk-bar{width:1px;height:46px;background:var(--line);transform-origin:top}
+.sk-div{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform-origin:left}
+.sk-pills{display:flex;flex-wrap:wrap;gap:10px}
+.sk-p{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.45);font-size:15px;font-weight:500;color:var(--ink2);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,background .25s;cursor:default}
+.sk-p img,.sk-p svg{width:20px;height:20px;flex:none;filter:grayscale(1);opacity:.55;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s,opacity .3s,color .3s}
+.sk-p svg{fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:none;opacity:.8;transition:transform .3s cubic-bezier(.2,.8,.2,1),stroke .3s,opacity .3s}
+.sk-p:hover{transform:translateY(-3px);border-color:var(--ink);background:#fff;box-shadow:0 10px 22px -14px rgba(12,12,12,.45)}
+.sk-p:hover img{filter:none;opacity:1;transform:scale(1.14)}
+.sk-p:hover svg{stroke:var(--b,var(--red));opacity:1;transform:scale(1.14)}
+/* entrance: keyframes animate translate/opacity, so the hover transform above stays free; only armed when JS runs and motion is allowed */
+.skills.arm .sk-eye,.skills.arm h2,.skills.arm .sk-sub,.skills.arm .sk-row h3,.skills.arm .sk-p{opacity:0}
+.skills.arm .sk-line::before,.skills.arm .sk-div{transform:scaleX(0)}.skills.arm .sk-bar{transform:scaleY(0)}.skills.arm .sk-line b{opacity:0;translate:0 0}
+.skills.in .sk-eye{animation:skUp .6s cubic-bezier(.2,.8,.2,1) both}
+.skills.in .sk-line::before{animation:skDraw .7s cubic-bezier(.65,0,.35,1) .15s both}
+.skills.in .sk-line b{animation:skDot .7s cubic-bezier(.65,0,.35,1) .15s both}
+.skills.in h2{animation:skUp .7s cubic-bezier(.2,.8,.2,1) .1s both}
+.skills.in .sk-sub{animation:skUp .7s cubic-bezier(.2,.8,.2,1) .2s both}
+.skills.in .sk-row h3{animation:skLeft .6s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.skills.in .sk-bar{animation:skBar .5s cubic-bezier(.2,.8,.2,1) calc(var(--d) + 80ms) both}
+.skills.in .sk-div{animation:skDraw .7s cubic-bezier(.65,0,.35,1) calc(var(--d) + 100ms) both}
+.skills.in .sk-p{animation:skUp .45s cubic-bezier(.2,.8,.2,1) calc(var(--d) + 140ms + var(--i) * 60ms) both}
+@keyframes skUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes skLeft{from{opacity:0;translate:-28px 0}to{opacity:1;translate:0 0}}
+@keyframes skDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes skBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes skDot{from{opacity:0;translate:0 0}15%{opacity:1}to{opacity:1;translate:96px 0}}
+@media(max-width:700px){.sk-row{grid-template-columns:minmax(0,1fr);gap:14px}.sk-bar{display:none}.sk-p{min-height:40px;font-size:14px}}
 
 /* collabs — five cards, five different looks and motions */
 .collab{padding:clamp(80px,10vw,140px) 0}
@@ -251,7 +285,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .cb.in.holo{transition:opacity 1s,filter 1s,scale 1.1s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}.cb.in.holo.tilting{transition:transform .08s linear}
 
 @media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.cb,.cb.w3{grid-column:span 1}.cb.eco{grid-column:span 2}}
-@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.cb.eco{grid-column:auto}.kit .kr{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.cb.eco{grid-column:auto}}
 
 /* process */
 .proc{padding:clamp(80px,10vw,130px) 0;border-top:1px solid var(--line)}
@@ -314,7 +348,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <header id="hdr">
   <nav>
     <a class="logo" href="#top">KV<span style="color:var(--red)">.</span></a>
-    <div class="nl"><a href="#about">About</a><a href="#works">Works</a><a href="#more">Builds</a><a href="#collabs">Collabs</a><a href="#recognition">Recognition</a></div>
+    <div class="nl"><a href="#about">About</a><a href="#skills">Skills</a><a href="#works">Works</a><a href="#more">Builds</a><a href="#collabs">Collabs</a><a href="#recognition">Recognition</a></div>
     <a class="pill" href="#contact"><span class="dot"></span>Hire me</a>
   </nav>
 </header>
@@ -342,13 +376,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
         <div class="rv"><b>1st</b><span>OptiQuest DSA contest</span></div>
         <div class="rv"><b data-count="370" data-suf="+">0</b><span>LeetCode problems solved</span></div>
       </div>
-      <div class="kit">
-        <div class="kr rv"><h3>Languages &amp; DBs</h3><div class="ch"><span>JavaScript</span><span>Java</span><span>MongoDB</span><span>PostgreSQL</span><span>Redis</span></div></div>
-        <div class="kr rv"><h3>Backend</h3><div class="ch"><span>Node.js</span><span>Express.js</span><span>REST APIs</span><span>JWT</span><span>Socket.IO</span><span>Mongoose</span><span>Apache Kafka</span><span>Redis Streams</span></div></div>
-        <div class="kr rv"><h3>Frontend</h3><div class="ch"><span>React.js</span><span>HTML</span><span>CSS</span><span>Tailwind CSS</span><span>Zustand</span><span>Axios</span></div></div>
-        <div class="kr rv"><h3>Tools</h3><div class="ch"><span>Git</span><span>GitHub</span><span>Docker</span><span>Docker Compose</span><span>Nginx</span><span>Postman</span><span>k6</span><span>Vercel</span><span>Render</span></div></div>
-        <div class="kr rv"><h3>Concepts</h3><div class="ch"><span>DSA</span><span>Microservices</span><span>Event-Driven Architecture</span><span>Caching</span><span>Load Balancing</span><span>Rate Limiting</span></div></div>
-      </div>
+    </div>
+  </section>
+
+  <section class="skills" id="skills">
+    <div class="wrap">
+      <div class="sk-eye">My skills <i class="sk-line" aria-hidden="true"><b></b></i></div>
+      <h2 class="d">Skills &amp; Technologies<span style="color:var(--red)">.</span></h2>
+      <p class="sk-sub">A blend of modern technologies and strong fundamentals to build scalable solutions.</p>
+      <div id="skrows"></div>
     </div>
   </section>
 
@@ -709,6 +745,38 @@ const shrink = () => {
     p.style.transform = k>0 ? `scale(${(1-k*.06).toFixed(3)})` : ''; p.style.filter = k>0 ? `brightness(${(1-k*.22).toFixed(3)})` : '' });
 };
 placePlates(); addEventListener('load',placePlates); addEventListener('scroll',shrink,{passive:true}); shrink();
+
+/* skills */
+{
+  const ic = {
+    rest:'<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>',
+    zustand:'<path d="M6 6h12L6 18h12"/>',
+    dsa:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+    micro:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/>',
+    event:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    cache:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    lb:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5l-6.2 5.3M12 11.5l6.2 5.3"/>',
+    rate:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>'
+  };
+  /* [label, icon file in icons/ or inline key, brand colour for inline icons] */
+  const groups = [
+    ['Languages &amp; DBs',[['JavaScript','javascript'],['Java','openjdk'],['MongoDB','mongodb'],['PostgreSQL','postgresql'],['Redis','redis']]],
+    ['Backend',[['Node.js','nodedotjs'],['Express.js','express'],['REST APIs','rest','#0c0c0c'],['JWT','jsonwebtokens'],['Socket.IO','socketdotio'],['Mongoose','mongoose'],['Apache Kafka','apachekafka'],['Redis Streams','redis']]],
+    ['Frontend',[['React.js','react'],['HTML','html5'],['CSS','css'],['Tailwind CSS','tailwindcss'],['Zustand','zustand','#6b4a2b'],['Axios','axios']]],
+    ['Tools',[['Git','git'],['GitHub','github'],['Docker','docker'],['Docker Compose','docker'],['Nginx','nginx'],['Postman','postman'],['k6','k6'],['Vercel','vercel'],['Render','render']]],
+    ['Concepts',[['DSA','dsa'],['Microservices','micro'],['Event-Driven Architecture','event'],['Caching','cache'],['Load Balancing','lb'],['Rate Limiting','rate']]]
+  ];
+  const pill = ([n,k,b],i) => `<span class="sk-p" style="--i:${i}${b?`;--b:${b}`:''}">${ic[k]
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`
+    : `<img src="icons/${k}.svg" alt="" width="20" height="20" loading="lazy">`}${n}</span>`;
+  $('#skrows').innerHTML = groups.map(([l,items],r)=>`<div class="sk-row" style="--d:${300+r*140}ms"><h3>${l}</h3><i class="sk-bar" aria-hidden="true"></i><div class="sk-pills">${items.map(pill).join('')}</div><i class="sk-div" aria-hidden="true"></i></div>`).join('');
+  const sk = $('#skills');
+  if(!reduce && 'IntersectionObserver' in window){
+    sk.classList.add('arm');
+    const so = new IntersectionObserver(es=>{ if(es[0].isIntersecting){ sk.classList.add('in'); so.disconnect() } },{threshold:.12, rootMargin:'0px 0px -8% 0px'});
+    so.observe(sk);
+  }
+}
 
 /* collabs */
 $('#omr').innerHTML = ['Q01',2,'Q02',0,'Q03',3,'Q04',1,'Q05',2,'Q06',3,'Q07',0].reduce((h,v,i,arr)=>i%2?h:h+`<div><b>${v}</b>${'ABCD'.split('').map((l,j)=>`<i class="${j===arr[i+1]?'x':''}" style="transition-delay:${.4+i*.09+j*.02}s">${l}</i>`).join('')}</div>`,'');
