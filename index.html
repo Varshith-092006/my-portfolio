@@ -25,9 +25,12 @@ a{color:inherit}
 .label{font-size:14px;font-weight:600;color:var(--mute)}
 .dark{background:var(--ink);color:#f2f0eb}.dark .label{color:var(--mute2)}
 /* cursor */
-.cur{position:fixed;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--red);pointer-events:none;z-index:100;transform:translate(-50%,-50%);
-  display:grid;place-items:center;color:#fff;font:600 12px Inter,sans-serif;transition:width .3s,height .3s,opacity .3s;opacity:0}
-.cur.big{width:84px;height:84px}.cur span{opacity:0;transition:opacity .2s}.cur.big span{opacity:1}
+.cur{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;z-index:100;will-change:transform;
+  display:grid;place-items:center;color:#fff;font:600 12px Inter,sans-serif;transition:opacity .3s;opacity:0}
+/* the dot grows by scaling (compositor only) rather than animating width/height, which forced a re-layout every frame */
+.cur::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--red);transform:scale(.143);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cur.big::before{transform:scale(1)}
+.cur span{position:relative;opacity:0;transition:opacity .2s}.cur.big span{opacity:1}
 /* nav */
 header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,backdrop-filter .3s}
 header.s{background:rgba(239,237,232,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -47,7 +50,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .hero .word{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:min(22.5vw,330px);white-space:nowrap;color:var(--ink);will-change:transform;user-select:none}
 .hero .me{position:absolute;left:50%;bottom:0;height:80%;max-height:760px;transform:translateX(-50%);will-change:transform;z-index:2}
 .hero .me img{height:100%;width:auto;display:block;filter:grayscale(1) contrast(1.08) brightness(1.02);transition:filter .8s}
-.hero .me:hover img{filter:grayscale(0) contrast(1.02)}
+.hero .me:hover img,.hero .me.color img{filter:grayscale(0) contrast(1.02)}
+.hero .me{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* liquid wordmark: a WebGL canvas redraws the word and smears it along the pointer trail */
+.liq{position:absolute;pointer-events:none;display:block}
+.gl-on,.gl-on *{color:transparent!important}
+.giant{position:relative}
+.swipehint{display:none;justify-content:space-between;align-items:center;margin-top:18px;color:var(--mute2);font-size:14px}
+.swipehint b{color:#f2f0eb;font-weight:600}
 .htop{position:absolute;top:96px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:15px;font-weight:500}
 .hb{position:absolute;bottom:32px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
 .intro{max-width:330px;font-size:16px;color:var(--ink2);background:rgba(239,237,232,.72);backdrop-filter:blur(6px);padding:14px 16px;border-radius:14px}
@@ -74,7 +84,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .wh h2 sup{font-size:.22em;vertical-align:top;color:var(--red);margin-left:.15em}
 .wh p{max-width:360px;color:var(--mute);margin:0 0 18px}
 .plates{display:grid;gap:28px}
-.plate{position:sticky;top:88px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,44px);background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,40px);min-height:520px;box-shadow:0 -24px 60px -40px rgba(0,0,0,.35)}
+.plate{position:sticky;top:88px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,44px);background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,40px);min-height:520px;box-shadow:0 -24px 60px -40px rgba(0,0,0,.35);transform-origin:50% 0;will-change:transform}
 .plate.k{background:var(--ink);color:#f2f0eb;border-color:var(--ink)}
 .plate .cat{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:var(--mute)}.plate.k .cat{color:var(--mute2)}
 .plate h3{font-size:clamp(40px,5.2vw,78px);margin:18px 0 16px}
@@ -97,7 +107,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .plate.k .viz:not(.r) .chain span{background:#2a2a2a;color:#f2f0eb}
 .chain span:nth-child(2){margin-left:24px}.chain span:nth-child(3){margin-left:48px}.chain span:nth-child(4){margin-left:72px}.chain span:nth-child(5){margin-left:96px}
 /* deck */
-.deck-s{padding:clamp(80px,10vw,140px) 0}
+.deck-s{padding:clamp(80px,10vw,140px) 0;overflow:hidden}
 .deck-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .deck-h h2{font-size:clamp(48px,7vw,104px);margin:10px 0 0}
 .deck-h p{color:var(--mute2);max-width:340px;margin:0}
@@ -107,8 +117,142 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .card:hover{background:var(--red);border-color:var(--red)}
 .card .cn{font:400 34px/1 Anton,sans-serif;text-transform:uppercase}
 .card p{margin:8px 0 0;font-size:14px;color:#bdbbb6}.card:hover p{color:#fff}
-.card .go{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.card .go{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.card .go a{text-decoration:none;padding:7px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;transition:background .25s,color .25s}.card .go a:hover{background:#fff;color:var(--ink)}.card .go span{opacity:.55}
+.card:focus-within{background:var(--red);border-color:var(--red)}
+.card:hover,.card:focus-within{z-index:50!important}
 .card .ini{font:400 92px/1 Anton,sans-serif;color:#2b2b2b;transition:color .3s}.card:hover .ini{color:rgba(255,255,255,.25)}
+/* toolkit (resume skills) */
+.kit{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--dline)}
+.kit .kr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--dline);align-items:baseline}
+.kit h3{font:400 24px/1 Anton,sans-serif;text-transform:uppercase;margin:0;color:var(--mute2)}
+.kit .ch{display:flex;flex-wrap:wrap;gap:8px}
+.kit .ch span{font-size:14px;border:1px solid var(--dline);border-radius:999px;padding:5px 14px;transition:background .25s,color .25s,border-color .25s}
+.kit .ch span:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* collabs — five cards, five different looks and motions */
+.collab{padding:clamp(80px,10vw,140px) 0}
+.collab h2{font-size:clamp(56px,9vw,140px);margin:10px 0 0}
+.collab .ch-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:48px}
+.collab .ch-h p{color:var(--mute);max-width:380px;margin:0}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.cb{position:relative;border-radius:26px;min-height:460px;grid-column:span 2;color:var(--ink)}
+.cb.w3{grid-column:span 3}
+.cb{display:flex;flex-direction:column}.cb>.body{margin-top:auto;height:auto}.flip .fi{flex:1}
+.cb .role{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(12,12,12,.08)}
+.cb h3{font:400 clamp(38px,4vw,58px)/.9 Anton,sans-serif;text-transform:uppercase;margin:16px 0 10px}
+.cb .sub{font-size:13px;font-weight:600;opacity:.7;margin:0 0 10px}
+.cb p.ds{font-size:15px;margin:0 0 16px;max-width:46ch}
+.cb .tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}.cb .tg span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;opacity:.8}
+.cb .lk{display:flex;gap:8px;flex-wrap:wrap}
+.cb .lk a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid currentColor;transition:transform .25s}
+.cb .lk a:hover{transform:translateY(-2px)}
+.cb .lk a.f{background:currentColor}.cb .lk a.f b{color:var(--fb,#fff);font-weight:600}
+.cb .body{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:26px}
+
+/* 1 · RankHance — exam OMR sheet that flips over like a card */
+.flip{perspective:1600px}
+.flip .fi{position:relative;height:100%;min-height:460px;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.flip:hover .fi,.flip:focus-within .fi,.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fb{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.flip .ff{background:#fbfaf4;border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;justify-content:space-between;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,80,200,.09) 31px 32px)}
+.flip .ff::before{content:"";position:absolute;left:58px;top:0;bottom:0;width:1px;background:rgba(232,41,28,.35)}
+.omr{display:grid;gap:9px;padding-left:44px}
+.omr div{display:flex;gap:10px;align-items:center;font:600 12px Inter,sans-serif;color:var(--mute)}
+.omr div b{width:26px;font-weight:600}
+.omr i{width:20px;height:20px;border-radius:50%;border:1.5px solid #9aa3b8;display:grid;place-items:center;font:600 9px Inter,sans-serif;font-style:normal;color:#9aa3b8;position:relative}
+.omr i.x::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#1d3fbf;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.flip.in .omr i.x::after{transform:scale(1)}
+.flip .ff h3{margin:0;padding-left:44px;color:#1d3fbf}
+.flip .ff .hint{padding-left:44px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.flip .ff .hint::before{content:"↻";font-size:18px;color:var(--red)}
+.flip .fb{transform:rotateY(180deg);background:linear-gradient(150deg,#1d3fbf,#0f1f66);color:#f2f0eb;--fb:#1d3fbf}
+.flip .fb .role{background:rgba(255,255,255,.14)}
+.flip .fb .score{position:absolute;right:22px;top:20px;font:400 64px/1 Anton,sans-serif;color:rgba(255,255,255,.14)}
+
+/* 2 · Colorido — holographic foil trading-card with pointer tilt + glare */
+.holo{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--o:0;background:#120c1f;color:#fff;overflow:hidden;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;box-shadow:0 30px 60px -30px rgba(80,20,140,.55)}
+.holo.tilting{transition:transform .08s linear}
+.holo::before{content:"";position:absolute;inset:0;z-index:1;opacity:calc(.35 + var(--o)*.55);mix-blend-mode:color-dodge;transition:opacity .4s;
+  background:repeating-linear-gradient(115deg,#ff3d77 0%,#ffd23d 8%,#3dffb0 16%,#3db8ff 24%,#b83dff 32%,#ff3d77 40%);background-size:220% 220%;background-position:var(--mx) var(--my);
+  -webkit-mask:linear-gradient(#000,#000);filter:saturate(1.2)}
+.holo::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--o);transition:opacity .4s;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 42%)}
+.holo .stars{position:absolute;inset:0;z-index:1;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:26px 26px;opacity:.12}
+.holo .body{background:linear-gradient(0deg,rgba(18,12,31,.92) 30%,rgba(18,12,31,0))}
+.holo .role{background:rgba(255,255,255,.14)}
+.holo h3{background:linear-gradient(90deg,#ff6a9a,#ffd36a,#6affc6,#6ac8ff,#c56aff);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:hue 6s linear infinite}
+@keyframes hue{to{background-position:200% 0}}
+.holo .yr{position:absolute;right:20px;top:14px;z-index:2;font:400 110px/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.4)}
+.holo .lk a.f{--fb:#120c1f}
+
+/* 3 · GDG — Material-style morphing blobs in Google colours */
+.blob{background:#fff;border:1px solid var(--line);overflow:hidden}
+.blob .bl{position:absolute;width:150px;height:150px;filter:blur(.5px);opacity:.92;animation:morph 9s ease-in-out infinite;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.blob .b1{background:#4285F4;left:-30px;top:-30px}
+.blob .b2{background:#EA4335;right:-40px;top:30px;animation-delay:-2s;width:120px;height:120px}
+.blob .b3{background:#FBBC05;left:40%;top:-50px;animation-delay:-4s;width:100px;height:100px}
+.blob .b4{background:#34A853;right:20%;top:120px;animation-delay:-6s;width:70px;height:70px}
+@keyframes morph{0%,100%{border-radius:42% 58% 70% 30%/45% 45% 55% 55%;rotate:0deg}33%{border-radius:70% 30% 46% 54%/30% 29% 71% 70%;rotate:60deg}66%{border-radius:28% 72% 33% 67%/57% 61% 39% 43%;rotate:-40deg}}
+.blob:hover .b1,.blob:focus-within .b1{transform:translate(-20px,-20px) scale(1.5)}
+.blob:hover .b2,.blob:focus-within .b2{transform:translate(20px,-30px) scale(1.4)}
+.blob:hover .b3,.blob:focus-within .b3{transform:translate(0,-30px) scale(1.6)}
+.blob:hover .b4,.blob:focus-within .b4{transform:translate(30px,-10px) scale(1.8)}
+.blob .body{background:linear-gradient(0deg,#fff 58%,rgba(255,255,255,0))}
+.blob .role{background:#e8f0fe;color:#1a56d6}
+.blob h3 span:nth-child(1){color:#4285F4}.blob h3 span:nth-child(2){color:#EA4335}.blob h3 span:nth-child(3){color:#FBBC05}
+.blob .lk a.f{color:#1a73e8}
+
+/* 4 · Odoo Manufacturing — blueprint with an isometric service stack that explodes apart */
+.iso{background:#0e2a5c;color:#dce8ff;overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px,12px 12px,12px 12px}
+.iso .stack{position:absolute;right:50%;top:66px;width:104px;height:104px;transform:translateX(50%) rotateX(58deg) rotateZ(-45deg);transform-style:preserve-3d}
+.iso .ly{position:absolute;inset:0;border:1.5px solid #8fb4ff;background:rgba(80,140,255,.16);display:grid;place-items:center;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.05em;color:#cfe0ff;
+  transform:translateZ(calc(var(--i)*10px));transition:transform .8s cubic-bezier(.2,.8,.2,1),background .4s;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.iso:hover .ly,.iso:focus-within .ly,.iso.on .ly{transform:translateZ(calc(var(--i)*34px));background:rgba(80,140,255,.3)}
+.iso .ly:last-child{background:rgba(232,41,28,.35);border-color:#ff8a80}
+.iso .body{background:linear-gradient(0deg,#0e2a5c 55%,rgba(14,42,92,0))}
+.iso .role{background:rgba(143,180,255,.18);font-family:ui-monospace,Consolas,monospace}
+.iso h3{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:clamp(26px,2.6vw,34px);line-height:1.05;text-transform:none;letter-spacing:-.02em}
+.iso .dim{position:absolute;left:22px;top:20px;font:11px ui-monospace,Consolas,monospace;opacity:.6;z-index:2}
+
+/* 5 · EcoFinds — liquid fill that rises with a leaf drawn in line-art */
+.eco{background:#eef3e6;color:#1d3a1f;overflow:hidden;border:1px solid #cfdcc0;transition:color .6s}
+.eco .liq{position:absolute;left:0;right:0;bottom:0;height:9%;background:#2f7a3b;transition:height 1.1s cubic-bezier(.6,.05,.2,1)}
+.eco .liq svg{position:absolute;left:0;bottom:100%;width:200%;height:26px;animation:wave 5s linear infinite}
+.eco .liq svg+svg{opacity:.5;animation-duration:8s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.eco:hover,.eco:focus-within{color:#f1f7ea}
+.eco:hover .liq,.eco:focus-within .liq{height:100%}
+.eco .leaf{position:absolute;right:16px;top:16px;width:120px;height:120px;z-index:1}
+.eco .leaf path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 2.2s ease .3s}
+.eco.in .leaf path{stroke-dashoffset:0}
+.eco .role{background:rgba(47,122,59,.14)}
+.eco:hover .role,.eco:focus-within .role{background:rgba(255,255,255,.16)}
+.eco .lk a.f{--fb:#eef3e6}
+.eco:hover .lk a.f b,.eco:focus-within .lk a.f b{color:#2f7a3b}
+.eco .bub{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);opacity:0;z-index:1}
+.eco:hover .bub,.eco:focus-within .bub{animation:bub 3s ease-in infinite}
+@keyframes bub{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-420px) translateX(20px)}}
+
+/* each card arrives its own way */
+.cb.e-flip{opacity:0;transform:rotateX(-70deg) translateY(40px);transform-origin:50% 0;transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.cb.e-blur{opacity:0;filter:blur(18px);scale:.86;transition:opacity 1s,filter 1s,scale 1.1s cubic-bezier(.2,.8,.2,1)}
+.cb.e-circ{clip-path:circle(0% at 0% 0%);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1)}
+.cb.e-skew{opacity:0;transform:translateX(-60px) skewX(8deg);transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.cb.e-rise{clip-path:inset(100% 0 0 0 round 26px);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+.cb.in.e-flip{opacity:1;transform:none}
+.cb.in.e-blur{opacity:1;filter:none;scale:1}
+.cb.in.e-circ{clip-path:circle(150% at 0% 0%)}
+.cb.in.e-skew{opacity:1;transform:none}
+.cb.in.e-rise{clip-path:inset(0 0 0 0 round 26px)}
+.cb.in.holo{transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))}
+.cb.in.holo{transition:opacity 1s,filter 1s,scale 1.1s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}.cb.in.holo.tilting{transition:transform .08s linear}
+
+@media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.cb,.cb.w3{grid-column:span 1}.cb.eco{grid-column:span 2}}
+@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.cb.eco{grid-column:auto}.kit .kr{grid-template-columns:minmax(0,1fr);gap:10px}}
+
 /* process */
 .proc{padding:clamp(80px,10vw,130px) 0;border-top:1px solid var(--line)}
 .proc h2{font-size:clamp(44px,6vw,88px);margin:12px 0 48px}
@@ -146,7 +290,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--red);color:#fff;padding:12px 22px;border-radius:999px;font-weight:600;opacity:0;transition:all .3s;z-index:90;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
-@media(max-width:980px){.plate{grid-template-columns:minmax(0,1fr);position:relative;top:0}.facts,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step{margin-bottom:28px}.cgrid{grid-template-columns:minmax(0,1fr)}.nl{display:none}}
+@media(max-width:980px){.plate{grid-template-columns:minmax(0,1fr);min-height:0}.viz{min-height:220px}.facts,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step{margin-bottom:28px}.cgrid{grid-template-columns:minmax(0,1fr)}.nl{display:none}}
 @media(max-width:700px){
   .hero{height:auto;min-height:0;padding-top:150px}
   .hero .word{position:relative;left:auto;top:auto;transform:none;display:block;text-align:center;font-size:21vw;margin-top:10px}
@@ -156,8 +300,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   .hb{position:relative;bottom:auto;flex-direction:column;align-items:stretch;padding:20px 16px 28px;background:var(--paper)}
   .intro{max-width:none;background:none;padding:0}.avail{width:auto}
   .row{grid-template-columns:minmax(0,1fr)}.edu{grid-template-columns:minmax(0,1fr)}.edu .g{text-align:left}
-  .deck{height:auto;display:flex;gap:12px;overflow-x:auto;justify-content:flex-start;padding-bottom:12px;scroll-snap-type:x mandatory}
-  .card{position:relative;flex:none;transform:none!important;scroll-snap-align:start}
+  .deck{height:400px;margin-top:40px;display:block}
+  .card{left:50%;top:10px;bottom:auto;margin-left:-138px;width:250px;height:340px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .swipehint{display:flex}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cur{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.state p span{opacity:1}}
@@ -169,7 +314,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <header id="hdr">
   <nav>
     <a class="logo" href="#top">KV<span style="color:var(--red)">.</span></a>
-    <div class="nl"><a href="#about">About</a><a href="#works">Works</a><a href="#more">Builds</a><a href="#recognition">Recognition</a></div>
+    <div class="nl"><a href="#about">About</a><a href="#works">Works</a><a href="#more">Builds</a><a href="#collabs">Collabs</a><a href="#recognition">Recognition</a></div>
     <a class="pill" href="#contact"><span class="dot"></span>Hire me</a>
   </nav>
 </header>
@@ -177,10 +322,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <main id="top">
   <section class="hero" id="hero">
     <div class="wrap htop"><span>Kolli Himaraga Varshith</span><span>Full-stack developer · Guntur, India</span></div>
-    <div class="word d" id="word">Developer</div>
+    <div class="word d bl" id="word">Developer</div>
     <div class="me" id="me" data-cur="Hi!"><img src="me.webp" alt="Portrait of Kolli Varshith" width="574" height="679"></div>
     <div class="wrap hb">
-      <p class="intro">I build full-stack products end to end — React fronts, Node services, Redis and Postgres underneath, and lately, AI agents.</p>
+      <p class="intro">I build fault-tolerant backends — microservices, caching, Kafka and Redis Streams — and the React fronts that sit on top.</p>
       <div class="avail"><span class="label" style="color:var(--mute2)"><span class="dot"></span>&nbsp; Open to work · 2027 grad</span><b>SDE</b><small>Internships &amp; full-time roles</small></div>
     </div>
   </section>
@@ -193,24 +338,112 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
       <p id="statement">I'm a final-year CS student who likes the hard part — <em>systems</em> that stay fast, apps people actually use, and code that ships to production.</p>
       <div class="facts">
         <div class="rv"><b data-count="8.86" data-dec="2">0</b><span>CGPA out of 10</span></div>
-        <div class="rv"><b data-count="13" data-suf="+">0</b><span>Projects live on Vercel</span></div>
+        <div class="rv"><b data-count="1770" data-sep="1">0</b><span>Redirects/s in k6, 0 errors</span></div>
         <div class="rv"><b>1st</b><span>OptiQuest DSA contest</span></div>
-        <div class="rv"><b data-count="6">0</b><span>Microservices in one build</span></div>
+        <div class="rv"><b data-count="370" data-suf="+">0</b><span>LeetCode problems solved</span></div>
+      </div>
+      <div class="kit">
+        <div class="kr rv"><h3>Languages &amp; DBs</h3><div class="ch"><span>JavaScript</span><span>Java</span><span>MongoDB</span><span>PostgreSQL</span><span>Redis</span></div></div>
+        <div class="kr rv"><h3>Backend</h3><div class="ch"><span>Node.js</span><span>Express.js</span><span>REST APIs</span><span>JWT</span><span>Socket.IO</span><span>Mongoose</span><span>Apache Kafka</span><span>Redis Streams</span></div></div>
+        <div class="kr rv"><h3>Frontend</h3><div class="ch"><span>React.js</span><span>HTML</span><span>CSS</span><span>Tailwind CSS</span><span>Zustand</span><span>Axios</span></div></div>
+        <div class="kr rv"><h3>Tools</h3><div class="ch"><span>Git</span><span>GitHub</span><span>Docker</span><span>Docker Compose</span><span>Nginx</span><span>Postman</span><span>k6</span><span>Vercel</span><span>Render</span></div></div>
+        <div class="kr rv"><h3>Concepts</h3><div class="ch"><span>DSA</span><span>Microservices</span><span>Event-Driven Architecture</span><span>Caching</span><span>Load Balancing</span><span>Rate Limiting</span></div></div>
       </div>
     </div>
   </section>
 
   <section class="works" id="works">
     <div class="wrap">
-      <div class="wh"><h2 class="d rv">Works<sup>(05)</sup></h2><p class="rv">Five builds I'd walk an interviewer through — from live voice AI to a six-service marketplace.</p></div>
+      <div class="wh"><h2 class="d rv">Works<sup>(05)</sup></h2><p class="rv">Five builds I'd walk an interviewer through — from an LLM-powered organizer to a load-tested, four-service URL shortener.</p></div>
       <div class="plates" id="plates"></div>
     </div>
   </section>
 
   <section class="dark deck-s" id="more">
     <div class="wrap">
-      <div class="deck-h"><div><div class="label rv">The rest of the deck</div><h2 class="d rv">More builds</h2></div><p class="rv">Smaller apps and experiments, all deployed. Hover to fan the deck, click a card to open it live.</p></div>
+      <div class="deck-h"><div><div class="label rv">The rest of the deck</div><h2 class="d rv">More builds</h2></div><p class="rv">Smaller apps, hackathon builds and experiments. Hover to fan the deck, then open the code or the live site.</p></div>
       <div class="deck" id="deck"></div>
+      <div class="swipehint"><span>Swipe the deck · tap a link to open</span><b id="dcount">1 / 6</b></div>
+    </div>
+  </section>
+
+  <section class="collab" id="collabs">
+    <div class="wrap">
+      <div class="ch-h"><div><div class="label rv"><span class="dot"></span>&nbsp; Open source &amp; team builds</div><h2 class="d rv">Collabs</h2></div><p class="rv">Products I contributed to with other developers — hackathon teams, a college fest and a live exam-prep startup.</p></div>
+      <div class="bento">
+
+        <article class="cb w3 flip e-flip" tabindex="0" aria-label="RankHance — hover or tap to flip">
+          <div class="fi">
+            <div class="ff" aria-hidden="true">
+              <span class="role" style="margin-left:44px;align-self:flex-start">EAMCET · AP &amp; TS</span>
+              <div class="omr" id="omr"></div>
+              <div><h3>RankHance</h3><div class="hint">Hover or tap to flip the answer sheet</div></div>
+            </div>
+            <div class="fb">
+              <div class="score">+50</div>
+              <div class="body">
+                <span class="role" style="align-self:flex-start">Contributor</span>
+                <h3>RankHance</h3>
+                <p class="ds">A live exam-prep platform for EAMCET aspirants — chapter-wise practice, real exam-style mock tests, topic-wise analysis and a college predictor built on last year's cutoffs.</p>
+                <div class="tg"><span>React</span><span>Tailwind</span><span>Node.js</span><span>MongoDB</span><span>JWT</span><span>Razorpay</span><span>jsPDF</span></div>
+                <div class="lk"><a class="f" href="https://www.rankhance.in/" target="_blank" rel="noopener" data-cur="Live"><b>rankhance.in ↗</b></a><a href="https://github.com/vamsikrishnapentela/RankHance-collab" target="_blank" rel="noopener" data-cur="Code">GitHub</a></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="cb w3 holo e-blur" id="holo">
+          <div class="stars"></div>
+          <div class="yr" aria-hidden="true">'26</div>
+          <div class="body">
+            <span class="role" style="align-self:flex-start">Contributor</span>
+            <h3>Colorido</h3>
+            <p class="sub">RVR &amp; JC College fest · 2026</p>
+            <p class="ds">The official fest website — event registration, passes with QR codes, a live camera scanner for check-in, volunteer dashboards, certificates and a Three.js 3D scene.</p>
+            <div class="tg"><span>React 19</span><span>Three.js</span><span>Framer Motion</span><span>Express</span><span>PostgreSQL</span><span>Supabase</span></div>
+            <div class="lk"><a class="f" href="https://colorido2026-five.vercel.app/" target="_blank" rel="noopener" data-cur="Live"><b>Live site ↗</b></a><a href="https://github.com/sandeeprepala/colorido2026" target="_blank" rel="noopener" data-cur="Code">GitHub</a></div>
+          </div>
+        </article>
+
+        <article class="cb blob e-circ">
+          <i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="bl b4"></i>
+          <div class="body">
+            <span class="role" style="align-self:flex-start">Contributor · Agentathon</span>
+            <h3><span>G</span><span>D</span><span>G</span>-529</h3>
+            <p class="sub">GDG Hyderabad AI hackathon</p>
+            <p class="ds">An AI app with a Gemini-powered chatbot, OCR on uploaded documents and Chart.js dashboards.</p>
+            <div class="tg"><span>React</span><span>Gemini</span><span>Tesseract.js</span><span>MongoDB</span></div>
+            <div class="lk"><a class="f" href="https://gdg-529.vercel.app" target="_blank" rel="noopener" data-cur="Live"><b>Live ↗</b></a><a href="https://github.com/kodalikamal19/gdg-529" target="_blank" rel="noopener" data-cur="Code">GitHub</a></div>
+          </div>
+        </article>
+
+        <article class="cb iso e-skew" tabindex="0">
+          <div class="dim" aria-hidden="true">FIG.01 — SERVICE STACK</div>
+          <div class="stack" aria-hidden="true">
+            <div class="ly" style="--i:0">INVENTORY</div><div class="ly" style="--i:1">PRODUCTION</div><div class="ly" style="--i:2">MANUFACTURING</div><div class="ly" style="--i:3">API GATEWAY</div>
+          </div>
+          <div class="body">
+            <span class="role" style="align-self:flex-start">Contributor · Odoo '25</span>
+            <h3>Manufacturing_Mgmt</h3>
+            <p class="ds">“From order to output” — manufacturing orders, BOMs, work orders and stock ledgers as TypeScript microservices.</p>
+            <div class="tg"><span>TypeScript</span><span>PostgreSQL</span><span>Prisma</span><span>Redis</span></div>
+            <div class="lk"><a class="f" href="https://github.com/sri11223/odoo_Manufacturing_paltform" target="_blank" rel="noopener" data-cur="Code" style="--fb:#0e2a5c"><b>GitHub ↗</b></a></div>
+          </div>
+        </article>
+
+        <article class="cb eco e-rise" id="eco">
+          <div class="liq"><svg viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 Q75 0 150 13 T300 13 T450 13 T600 13 T750 13 T900 13 T1050 13 T1200 13 V26 H0Z" fill="#2f7a3b"/></svg><svg viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 Q75 26 150 13 T300 13 T450 13 T600 13 T750 13 T900 13 T1050 13 T1200 13 V26 H0Z" fill="#2f7a3b"/></svg></div>
+          <svg class="leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 100 C20 50 50 18 104 16 C104 70 72 100 20 100 Z"/><path d="M20 100 C45 75 70 52 96 26"/><path d="M48 72 L46 54 M62 58 L72 60 M76 44 L74 32"/></svg>
+          <div class="body">
+            <span class="role" style="align-self:flex-start">Frontend developer · Odoo × NMIT</span>
+            <h3>EcoFinds</h3>
+            <p class="ds">A marketplace for sustainable products — curated listings, search and filters, reviews and wishlists.</p>
+            <div class="tg"><span>React</span><span>Tailwind</span><span>Node.js</span><span>MongoDB</span></div>
+            <div class="lk"><a class="f" href="https://github.com/sandeeprepala/odooxnmit_hackathon" target="_blank" rel="noopener" data-cur="Code"><b>GitHub ↗</b></a></div>
+          </div>
+        </article>
+
+      </div>
     </div>
   </section>
 
@@ -221,8 +454,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
       <div class="steps">
         <div class="step rv"><span class="dot"></span><h3 class="d">Plan</h3><p>Pin down the users, the data and the one thing it must do well before writing code.</p></div>
         <div class="step rv"><span class="dot"></span><h3 class="d">Design</h3><p>Sketch screens in Figma and draw the system — services, queues, where the cache sits.</p></div>
-        <div class="step rv"><span class="dot"></span><h3 class="d">Build</h3><p>React and Node in small pieces, JWT auth from day one, tested in Postman as I go.</p></div>
-        <div class="step rv"><span class="dot"></span><h3 class="d">Ship</h3><p>Deploy to Vercel and Render, watch it run, fix what real usage breaks.</p></div>
+        <div class="step rv"><span class="dot"></span><h3 class="d">Build</h3><p>React and Node in small pieces, JWT auth from day one, Docker Compose locally, tested in Postman as I go.</p></div>
+        <div class="step rv"><span class="dot"></span><h3 class="d">Ship</h3><p>Load-test with k6, deploy to Vercel and Render, watch it run, fix what real usage breaks.</p></div>
       </div>
     </div>
   </section>
@@ -255,7 +488,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
           <a href="resume.pdf" target="_blank" rel="noopener" data-cur="Open">Resume <small>One page · PDF ↗</small></a>
         </div>
       </div>
-      <div class="giant" aria-hidden="true">Kolli Varshith<span style="color:var(--red)">.</span></div>
+      <div class="giant bl" id="giant" aria-hidden="true">Kolli Varshith<span style="color:var(--red)">.</span></div>
       <div class="foot"><span>© 2026 Kolli Himaraga Varshith</span><span>Designed &amp; coded by me · Guntur, India</span></div>
     </div>
   </section>
@@ -270,11 +503,21 @@ const fine = matchMedia('(pointer:fine)').matches;
 const GH = 'https://github.com/Varshith-092006/';
 
 const plates = [
-  {cat:'Voice AI · Full-stack', t:'AI Interview Prep', k:false, vr:true,
-   d:'A mock interview platform where you talk to an AI interviewer out loud and get a scored report at the end.',
-   pts:['Pick <strong>role, type, difficulty</strong> and number of questions, then interview live by voice through Vapi.','Gemini asks questions <strong>from your own resume</strong> and scores technical, communication and confidence.','JWT auth, transcripts saved in the background, and a <strong>Recharts dashboard</strong> of progress.'],
-   tags:['React','Node.js','MongoDB','Vapi AI','Gemini','JWT'], big:'Live voice', sm:'Real-time spoken interviews with scored feedback.',
-   chain:['React','Node API','Vapi voice','Gemini','MongoDB'], live:'https://interview-prep-seven-coral.vercel.app', code:GH+'Interview-Prep'},
+  {cat:'AI · PWA', t:'Sortbox', k:false, vr:true,
+   d:'An AI content organizer — save a link, a screenshot or a PDF, or forward an email, and an LLM files it, tags it and pulls out the deadlines.',
+   pts:['An <strong>LLM sorts every save</strong> into categories and extracts tags and deadlines; installs as a <strong>PWA</strong>.','OCR, PDF parsing and AI calls run in a <strong>background queue with retries</strong>; results stream back over <strong>SSE</strong>.','<strong>Hybrid search</strong> — keyword + embeddings merged with Reciprocal Rank Fusion — plus duplicate-category detection.','Emails ingested via <strong>CloudMailin</strong>, files in <strong>GridFS</strong>, daily reminders via Brevo on a GitHub Actions cron.'],
+   tags:['React','Node.js','MongoDB','OpenRouter LLM','BullMQ','GridFS','SSE','PWA'], big:'Auto-sort', sm:'Drop anything in — the LLM files, tags and dates it.',
+   chain:['Link · PDF · Email','Queue + OCR','OpenRouter LLM','Hybrid search','Reminders'], live:'https://sort-box.vercel.app', code:GH+'sort-BOX'},
+  {cat:'Voice AI · Event-driven', t:'AI Interview Prep', k:true,
+   d:'A mock interview platform where you talk to an AI interviewer out loud and get every answer scored.',
+   pts:['Voice mock interviews through <strong>Vapi</strong> — Gemini asks questions <strong>from your own resume</strong> and scores each answer.','Feedback on every answer for <strong>technical skill, communication and confidence</strong>.','AI grading, resume analysis and emails run on <strong>Kafka workers</strong>, partitioned by interview ID to keep jobs in order.','<strong>Transactional outbox</strong> with backoff retries and duplicate checks — no job is lost when Kafka fails.'],
+   tags:['React','Node.js','MongoDB','Kafka','Docker','Vapi AI','Gemini'], big:'Live voice', sm:'Spoken interviews, graded by Kafka-driven AI workers.',
+   chain:['React','Node API','Outbox → Kafka','Gemini workers','Vapi voice'], live:'https://interview-prep-seven-coral.vercel.app', code:GH+'Interview-Prep'},
+  {cat:'Distributed systems', t:'Scalable URL Shortener', k:false, vr:true,
+   d:'A URL shortener split into four independently scalable services behind an Nginx load balancer — load-tested at ~1,770 redirects a second.',
+   pts:['<strong>4 services</strong> behind an Nginx load balancer, each owning its own database.','~<strong>1,770 redirects/s with 0 errors</strong> in k6 tests via 3-level caching and a circuit breaker.','Clicks batched through <strong>Redis Streams</strong> (500 events per write), acked only after saving — crashes lose nothing.','Collision-free codes from Redis ID blocks, <strong>token-bucket rate limiting in Lua</strong> and negative caching.'],
+   tags:['Node.js','React','MongoDB','Redis Streams','Nginx','Docker','k6'], big:'1,770/s', sm:'Redirects per second under k6 load, zero errors.',
+   chain:['Nginx LB','Redirect ×N','L1 → Redis → DB','Redis Streams','Analytics'], live:'https://scaleurl-frontend.onrender.com/', code:GH+'urlshortener'},
   {cat:'Microservices · Marketplace', t:'E-Commerce Platform', k:true,
    d:'A multi-role marketplace with a customer store, a seller portal and an admin console, behind one API gateway.',
    pts:['Express gateway routing to <strong>six services</strong> — identity, catalog, orders, payments, fulfillment, notifications.','Each service owns its <strong>own PostgreSQL database</strong>; events flow through <strong>Kafka</strong>, hot data in Redis.','Razorpay + COD checkout, inventory reservations, shipments and returns, all in <strong>Docker Compose</strong>.'],
@@ -284,35 +527,25 @@ const plates = [
    d:'A multi-agent system that turns a plain-English requirement into working Python code — while spending as few LLM calls as possible.',
    pts:['Manager, Router, Architect, Developer, Tester and Reviewer agents run on a <strong>state machine</strong> with a reflection loop.','A <strong>zero-LLM router</strong>, AST repair and smoke checks skip the Reviewer call when code passes first try.','Benchmarked against <strong>ChatDev</strong> on a 20-task suite for completeness, executability and quality.'],
    tags:['Python','Gemini API','PostgreSQL','pytest'], big:'6 agents', sm:'Cost-aware code generation, tested against ChatDev.',
-   chain:['Requirement','Router','Architect','Developer','Tester → Reviewer'], code:GH+'MAS'},
-  {cat:'Distributed systems', t:'URL Shortener', k:true, vr:true,
-   d:'A URL shortener split into a redirect service and an analytics service, connected by a Redis queue.',
-   pts:['Links <strong>cached in Redis</strong> so most redirects never touch the database.','Visits counted off a <strong>Redis queue</strong> in the background, so redirects stay fast.','Custom codes, <strong>100 req/min rate limit</strong> per link, and a top-10 dashboard.'],
-   tags:['Node.js','Express','React','MongoDB','Redis'], big:'100/min', sm:'Per-link rate limit, enforced in Redis.',
-   chain:['React','url-service','Redis cache + queue','analytics-service','MongoDB'], live:'https://urlshortener-two-henna.vercel.app', code:GH+'urlshortener'},
-  {cat:'Maps · Real-time', t:'Emergency Service Locator', k:false,
-   d:'Helps people find the nearest hospital, police station or fire station fast — and raise an SOS when it matters.',
-   pts:['Live <strong>Leaflet map</strong> of nearby services with Google Maps directions and debounced search.','<strong>SOS alert tracking</strong> with an admin panel for users, alerts and analytics.','JWT auth with <strong>role-based access</strong>, rate limiting and Socket.IO on the backend.'],
-   tags:['React 18','Vite','Leaflet','Node.js','MongoDB','Socket.IO'], big:'SOS', sm:'Nearest help on a live map, one tap away.',
-   chain:['React + Leaflet','Express API','Role-based auth','Socket.IO','MongoDB'], live:'https://emergency-service-lilac.vercel.app', code:GH+'Emergency-Service'}
+   chain:['Requirement','Router','Architect','Developer','Tester → Reviewer'], code:GH+'MAS'}
 ];
+/* [name, blurb, repo, live?] */
 const deck = [
-  ['Ember & Ash','Cinematic restaurant site — Next.js, GSAP, Framer Motion, Lenis.','https://restaurant-wtkt.vercel.app'],
-  ['Chat App','Messaging app built with JavaScript.','https://chat-app-omega-olive.vercel.app'],
-  ['RESQ','Rescue and response web app.','https://resq-rouge.vercel.app'],
-  ['Food Del','Food delivery app with menu and cart.','https://food-del-rust.vercel.app'],
-  ['Spotify','Music player UI clone.','https://spotify-pink-one.vercel.app'],
-  ['GPS Track','Location tracking app in React.','https://gps-track-smoky.vercel.app'],
-  ['Rupajna','Hackathon build.','https://rupajna-hackathon.vercel.app'],
-  ['Todos','Task app — the classic, done cleanly.','https://todos-kohl-eta.vercel.app']
+  ['RESQ','Rescue & response app — live Leaflet map, Socket.IO alerts, Cloudinary uploads, GSAP motion.','RESQ','https://resq-rouge.vercel.app'],
+  ['Deployit','AI student–opportunity matcher — Gemini resume parsing, semantic matching, live job alerts. FastAPI + React.','Deployit'],
+  ['Chat App','Real-time chat — Socket.IO, JWT cookies, Zustand, Tailwind v4 and Cloudinary avatars.','chat-app','https://chat-app-omega-olive.vercel.app'],
+  ['Food Del','“Tomato” food delivery — menu, cart and Stripe checkout on the MERN stack.','food-del','https://food-del-rust.vercel.app'],
+  ['Spotify','Music player UI clone, served from an Express backend.','spotify','https://spotify-1cos.onrender.com/'],
+  ['Rupajna','Hackathon event site — eligibility, timeline and a submission template.','rupajna-hackathon','https://rupajna-hackathon.vercel.app']
 ];
 const rows = [
   ['OptiQuest DSA Contest','Competitive data structures & algorithms contest.','1st place',1],
   ['Cyber Security Talent Hunt','Security-focused talent hunt.','3rd prize',1],
-  ['Odoo Hackathon','National-level — built a working prototype with my team under time limits.','Participant',0],
+  ['LeetCode','Consistent DSA practice across arrays, graphs, DP and more.','370+ solved',1],
+  ['Odoo Hackathon','National-level — shipped a manufacturing platform and the EcoFinds marketplace with my teams.','Participant',0],
   ['Agentathon · GDG Hyderabad','AI hackathon by Google Developer Groups — built an AI-based solution.','Participant',0]
 ];
-const skills = ['React','Node.js','Express','MongoDB','PostgreSQL','Redis','Kafka','Docker','Tailwind','Socket.IO','JWT','Java','Python','Gemini'];
+const skills = ['React','Node.js','Express','MongoDB','PostgreSQL','Redis Streams','Kafka','Docker','Nginx','k6','Tailwind','Zustand','Socket.IO','JWT','Java','Python','Gemini'];
 
 /* render */
 $('#mq').innerHTML = [0,1].map(()=>`<span>${skills.map(s=>`${s} <i class="dot" style="font-size:.5em"></i>`).join(' ')}</span>`).join('');
@@ -331,28 +564,178 @@ $('#plates').innerHTML = plates.map(p=>`
       <div class="big">${p.big}<small>${p.sm}</small></div>
     </div>
   </article>`).join('');
-$('#deck').innerHTML = deck.map(c=>`<a class="card" href="${c[2]}" target="_blank" rel="noopener" data-cur="Open"><div><div class="cn">${c[0]}</div><p>${c[1]}</p></div><div class="ini">${c[0][0]}</div><div class="go"><span>Live on Vercel</span><span>↗</span></div></a>`).join('');
+$('#deck').innerHTML = deck.map(c=>`<div class="card" tabindex="0"><div><div class="cn">${c[0]}</div><p>${c[1]}</p></div><div class="ini">${c[0][0]}</div><div class="go"><a href="${GH+c[2]}" target="_blank" rel="noopener" data-cur="Code">GitHub ↗</a>${c[3]?`<a href="${c[3]}" target="_blank" rel="noopener" data-cur="Live">Live ↗</a>`:'<span>Code only</span>'}</div></div>`).join('');
 $('#rows').innerHTML = rows.map(r=>`<div class="row rv"><h3 class="d">${r[0]}</h3><p>${r[1]}</p><div class="res ${r[3]?'w':''}">${r[2]}</div></div>`).join('');
 const st = $('#statement');
 st.innerHTML = st.innerHTML.split(/(<em>.*?<\/em>|\s+)/).filter(w=>w&&w.trim()).map(w=>`<span>${w}</span>`).join(' ');
 
 /* fan deck layout */
 const cards = $$('.card'), deckEl = $('#deck');
+const mobile = () => innerWidth<=700;
 const layout = spread => {
-  if(innerWidth<=700) return;
+  if(mobile()) return;
   const n=cards.length, mid=(n-1)/2, gap = spread ? Math.min(150, (deckEl.clientWidth-240)/(n-1)) : 26;
-  cards.forEach((c,i)=>{const o=i-mid; c.style.transform=`translateX(${o*gap}px) translateY(${spread?Math.abs(o)*8:Math.abs(o)*4}px) rotate(${o*(spread?3:5)}deg)`; c.style.zIndex=spread?10+i:10+n-Math.abs(Math.round(o))});
+  cards.forEach((c,i)=>{const o=i-mid; c.style.opacity=1; c.style.transform=`translateX(${o*gap}px) translateY(${spread?Math.abs(o)*8:Math.abs(o)*4}px) rotate(${o*(spread?3:5)}deg)`; c.style.zIndex=spread?10+i:10+n-Math.abs(Math.round(o))});
 };
-layout(false);
-deckEl.addEventListener('pointerenter',()=>layout(true)); deckEl.addEventListener('pointerleave',()=>layout(false));
+let order=[...cards], seen=0;
+const dcount=$('#dcount');
+const stack = () => {
+  if(!mobile()) return;
+  order.forEach((c,i)=>{c.style.transition='transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s,background .3s';
+    c.style.zIndex=100-i; c.style.opacity=i<4?1:0;
+    c.style.transform=`translate(${i*7}px,${i*14}px) rotate(${i*3}deg) scale(${1-i*.045})`});
+  dcount.textContent=`${(seen%cards.length)+1} / ${cards.length}`;
+};
+const fling = dir => {
+  const top=order[0]; top.style.transform=`translate(${dir*520}px,-40px) rotate(${dir*28}deg)`; top.style.opacity=0;
+  setTimeout(()=>{order.push(order.shift()); seen++; stack()},260);
+};
+let sx=0,sy=0,dx=0,dragging=false,moved=false,lockY=false;
+deckEl.addEventListener('touchstart',e=>{
+  if(!mobile()) return; const top=order[0]; if(!top.contains(e.target)) return;
+  const t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; dragging=true; moved=false; lockY=false; top.style.transition='none';
+},{passive:true});
+deckEl.addEventListener('touchmove',e=>{
+  if(!dragging) return; const t=e.touches[0]; dx=t.clientX-sx; const dy=t.clientY-sy;
+  if(!moved && Math.abs(dy)>Math.abs(dx)+4){lockY=true; dragging=false; stack(); return}
+  if(Math.abs(dx)>6) moved=true;
+  if(moved){e.preventDefault(); order[0].style.transform=`translate(${dx}px,${Math.abs(dx)*-.05}px) rotate(${dx/14}deg)`}
+},{passive:false});
+deckEl.addEventListener('touchend',()=>{
+  if(!dragging) return; dragging=false;
+  if(Math.abs(dx)>70) fling(Math.sign(dx)); else stack();
+});
+deckEl.addEventListener('click',e=>{ if(mobile() && moved){e.preventDefault(); moved=false} });
+const deckMode = () => { if(mobile()) stack(); else { cards.forEach(c=>c.style.transition=''); layout(false) } };
+deckMode();
+deckEl.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') layout(true) }); deckEl.addEventListener('pointerleave',()=>layout(false));
 deckEl.addEventListener('focusin',()=>layout(true)); deckEl.addEventListener('focusout',()=>layout(false));
-addEventListener('resize',()=>layout(false));
+deckEl.addEventListener('focusin',()=>layout(true)); deckEl.addEventListener('focusout',()=>layout(false));
+new IntersectionObserver((es,ob)=>es.forEach(en=>{ if(en.isIntersecting && mobile() && !reduce){ const c=order[0]; c.style.transform='translate(-60px,-6px) rotate(-8deg)'; setTimeout(stack,450); ob.disconnect() } }),{threshold:.6}).observe(deckEl);
+let rw=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==rw){rw=innerWidth; deckMode(); placePlates()} });
+
+/* liquid wordmark (WebGL): pointer movement paints a velocity trail that the shader uses to smear the text */
+const liquid = (zone, el, parts) => {
+  const cv=document.createElement('canvas'); cv.className='liq'; cv.setAttribute('aria-hidden','true');
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false}); if(!gl) return;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D T;uniform sampler2D R;uniform float t;uniform vec2 e;
+  void main(){vec4 r=texture2D(R,v);vec2 vel=(r.rg-.5)*2.;float m=r.b;vec2 p=v;
+   float gx=texture2D(R,v+vec2(e.x,0.)).b-texture2D(R,v-vec2(e.x,0.)).b;
+   float gy=texture2D(R,v+vec2(0.,e.y)).b-texture2D(R,v-vec2(0.,e.y)).b;
+   vec2 curl=vec2(-gy,gx);
+   float a1=sin(p.y*38.+t*2.6+sin(p.x*17.+t*1.3)*3.);float a2=cos(p.x*33.-t*2.1+cos(p.y*19.-t*.9)*3.);
+   p-=vel*.15*m;
+   p+=curl*.9*m;
+   p+=vec2(a1,a2)*.035*m*m;
+   p+=vec2(sin((p.y+t*.2)*90.+a2*2.),cos((p.x-t*.2)*84.+a1*2.))*.009*m;
+   gl_FragColor=texture2D(T,p);}`));
+  gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const mk=u=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x};
+  const tT=mk(0), tR=mk(1);
+  gl.uniform1i(gl.getUniformLocation(pr,'T'),0); gl.uniform1i(gl.getUniformLocation(pr,'R'),1);
+  const uT=gl.getUniformLocation(pr,'t'), uE=gl.getUniformLocation(pr,'e');
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  const txt=document.createElement('canvas'), tc=txt.getContext('2d');
+  const trail=document.createElement('canvas'), rc=trail.getContext('2d');
+  let W=0,H=0,pad=0,fs=0,sc=4,dpr=1;
+  const neutral=()=>{rc.globalCompositeOperation='source-over';rc.fillStyle='rgb(128,128,0)';rc.fillRect(0,0,trail.width,trail.height)};
+  const build=()=>{
+    fs=parseFloat(getComputedStyle(el).fontSize); pad=Math.round(fs*.22); dpr=Math.min(2,devicePixelRatio||1);
+    W=el.offsetWidth+pad*2; H=el.offsetHeight+pad*2; if(!W||!H) return;
+    Object.assign(cv.style,{left:-pad+'px',top:-pad+'px',width:W+'px',height:H+'px'});
+    cv.width=txt.width=Math.round(W*dpr); cv.height=txt.height=Math.round(H*dpr);
+    tc.setTransform(dpr,0,0,dpr,0,0); tc.clearRect(0,0,W,H);
+    tc.font=`400 ${fs}px Anton, Impact, sans-serif`; tc.textBaseline='alphabetic';
+    const full=parts.map(q=>q[0]).join(''), m=tc.measureText(full);
+    const asc=m.actualBoundingBoxAscent, dsc=m.actualBoundingBoxDescent;
+    const sx=el.offsetWidth/m.width, y=pad+(el.offsetHeight-(asc+dsc))/2+asc;
+    tc.save(); tc.translate(pad,0); tc.scale(sx,1); let x=0;
+    parts.forEach(([s,c])=>{tc.fillStyle=c; tc.fillText(s,x,y); x+=tc.measureText(s).width}); tc.restore();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tT); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,txt);
+    sc=4; trail.width=Math.max(8,Math.round(W/sc)); trail.height=Math.max(8,Math.round(H/sc)); neutral();
+    gl.uniform2f(uE,3/trail.width,3/trail.height);
+    gl.viewport(0,0,cv.width,cv.height); draw(0);
+  };
+  const draw=t=>{gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,tR); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,trail);
+    gl.uniform1f(uT,t); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+  let last=0,running=false,px=null,py=null;
+  const loop=now=>{
+    rc.globalCompositeOperation='source-over'; rc.fillStyle='rgba(128,128,0,0.05)'; rc.fillRect(0,0,trail.width,trail.height);
+    draw(now/1000);
+    if(now-last<2600) requestAnimationFrame(loop); else {running=false; neutral(); draw(0)}
+  };
+  const stamp=(cx,cy)=>{
+    const r=cv.getBoundingClientRect(); const x=(cx-r.left)/sc, y=(cy-r.top)/sc;
+    if(x<-40||y<-40||x>trail.width+40||y>trail.height+40){px=null;return}
+    if(px===null){px=x;py=y}
+    const dx=x-px, dy=y-py, d=Math.hypot(dx,dy), n=Math.max(1,Math.ceil(d/3));
+    const vx=Math.max(-1,Math.min(1,dx/6)), vy=Math.max(-1,Math.min(1,dy/6));
+    const R=Math.round(128+vx*127), G=Math.round(128+vy*127), rad=fs*.42/sc;
+    for(let i=1;i<=n;i++){const ix=px+dx*i/n, iy=py+dy*i/n;
+      const g=rc.createRadialGradient(ix,iy,0,ix,iy,rad); g.addColorStop(0,`rgba(${R},${G},255,0.5)`); g.addColorStop(1,`rgba(${R},${G},255,0)`);
+      rc.fillStyle=g; rc.fillRect(ix-rad,iy-rad,rad*2,rad*2)}
+    px=x; py=y; last=performance.now(); if(!running){running=true; requestAnimationFrame(loop)}
+  };
+  zone.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') stamp(e.clientX,e.clientY) });
+  zone.addEventListener('pointerleave',()=>{px=null});
+  zone.addEventListener('touchmove',e=>{const t=e.touches[0]; stamp(t.clientX,t.clientY)},{passive:true});
+  zone.addEventListener('touchstart',e=>{px=null; const t=e.touches[0]; stamp(t.clientX,t.clientY)},{passive:true});
+  el.appendChild(cv); el.classList.add('gl-on');
+  build(); new ResizeObserver(()=>build()).observe(el);
+};
+if(!reduce){
+  const go=()=>{ liquid($('#hero'), $('#word'), [['DEVELOPER','#0c0c0c']]); liquid($('#giant'), $('#giant'), [['KOLLI VARSHITH','#f2f0eb'],['.','#e8291c']]); };
+  (document.fonts && document.fonts.load) ? document.fonts.load('400 100px Anton').then(go,go) : go();
+}
+
+$('#me').addEventListener('click',()=>$('#me').classList.toggle('color'));
+
+/* stacked plates shrink and dim as the next one slides over */
+const plateEls = $$('.plate');
+const placePlates = () => plateEls.forEach(p=>{ p.style.top = Math.min(88, innerHeight - p.offsetHeight - 16) + 'px' });
+const shrink = () => {
+  const tops=plateEls.map(p=>p.getBoundingClientRect().top), hs=plateEls.map(p=>p.offsetHeight);
+  plateEls.forEach((p,i)=>{ const nx=plateEls[i+1]; if(!nx||reduce){p.style.transform='';return}
+    const gap=tops[i+1] - tops[i];
+    const k=Math.min(1,Math.max(0,1-gap/(hs[i]||1)));
+    p.style.transform = k>0 ? `scale(${(1-k*.06).toFixed(3)})` : ''; p.style.filter = k>0 ? `brightness(${(1-k*.22).toFixed(3)})` : '' });
+};
+placePlates(); addEventListener('load',placePlates); addEventListener('scroll',shrink,{passive:true}); shrink();
+
+/* collabs */
+$('#omr').innerHTML = ['Q01',2,'Q02',0,'Q03',3,'Q04',1,'Q05',2,'Q06',3,'Q07',0].reduce((h,v,i,arr)=>i%2?h:h+`<div><b>${v}</b>${'ABCD'.split('').map((l,j)=>`<i class="${j===arr[i+1]?'x':''}" style="transition-delay:${.4+i*.09+j*.02}s">${l}</i>`).join('')}</div>`,'');
+const cbs=$$('.cb');
+/* rect check instead of IntersectionObserver: Chrome counts a card's own clip-path, so clipped cards would never "intersect" */
+const revealCards=()=>cbs.forEach(c=>{if(c.classList.contains('in'))return; const r=c.getBoundingClientRect(); if(r.top<innerHeight*.85&&r.bottom>0)c.classList.add('in')});
+cbs.forEach((c,i)=>{c.style.transitionDelay=(i%3)*120+'ms'; c.addEventListener('transitionend',()=>c.style.transitionDelay='',{once:true})});
+addEventListener('scroll',revealCards,{passive:true}); addEventListener('resize',revealCards); revealCards();
+/* tap to flip / explode on touch screens */
+$$('.flip,.iso').forEach(c=>c.addEventListener('click',e=>{if(!fine&&!e.target.closest('a'))c.classList.toggle('on')}));
+/* holographic tilt follows the pointer */
+const holo=$('#holo');
+const tilt=(x,y)=>{const r=holo.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.height;
+  holo.style.setProperty('--mx',(px*100).toFixed(1)+'%'); holo.style.setProperty('--my',(py*100).toFixed(1)+'%');
+  if(!reduce){holo.style.setProperty('--ry',((px-.5)*16).toFixed(2)+'deg'); holo.style.setProperty('--rx',((.5-py)*12).toFixed(2)+'deg')}};
+holo.addEventListener('pointerenter',()=>{holo.classList.add('tilting'); holo.style.setProperty('--o',1)});
+holo.addEventListener('pointermove',e=>tilt(e.clientX,e.clientY),{passive:true});
+holo.addEventListener('pointerleave',()=>{holo.classList.remove('tilting'); ['--rx','--ry'].forEach(k=>holo.style.setProperty(k,'0deg')); holo.style.setProperty('--o',0)});
+/* eco bubbles */
+$('#eco').insertAdjacentHTML('beforeend',[8,22,37,55,70,86].map((l,i)=>`<i class="bub" style="left:${l}%;animation-delay:${i*.45}s;width:${6+i%3*4}px;height:${6+i%3*4}px"></i>`).join(''));
 
 /* reveal, counters */
 const countUp = el => {
   const end=parseFloat(el.dataset.count), dec=+(el.dataset.dec||0), suf=el.dataset.suf||'';
-  if(reduce){el.textContent=end.toFixed(dec)+suf;return}
-  const t0=performance.now(); const f=t=>{const k=Math.min(1,(t-t0)/1500),e=1-(1-k)**3; el.textContent=(end*e).toFixed(dec)+suf; if(k<1)requestAnimationFrame(f)}; requestAnimationFrame(f);
+  const fmt=v=>(el.dataset.sep?Math.round(v).toLocaleString('en-US'):v.toFixed(dec))+suf;
+  if(reduce){el.textContent=fmt(end);return}
+  const t0=performance.now(); const f=t=>{const k=Math.min(1,(t-t0)/1500),e=1-(1-k)**3; el.textContent=fmt(end*e); if(k<1)requestAnimationFrame(f)}; requestAnimationFrame(f);
 };
 const io = new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return; en.target.classList.add('in'); en.target.querySelectorAll('[data-count]').forEach(countUp); io.unobserve(en.target)}),{threshold:.15});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms'; io.observe(el)});
@@ -370,18 +753,26 @@ const onScroll = () => {
 addEventListener('scroll',onScroll,{passive:true}); onScroll();
 if(fine&&!reduce&&innerWidth>700){
   addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5},{passive:true});
-  const tick=()=>{cx+=(mx-cx)*.06; cy+=(my-cy)*.06; const sy=Math.min(scrollY,900);
-    word.style.transform=`translate(calc(-50% + ${-cx*60 - sy*.25}px), calc(-50% + ${-cy*20}px))`;
-    me.style.transform=`translate(calc(-50% + ${cx*24}px), ${sy*.08}px)`; requestAnimationFrame(tick)};
+  const tick=()=>{ /* skip the work while the hero is scrolled out of view */
+    if(scrollY<innerHeight*1.1){cx+=(mx-cx)*.06; cy+=(my-cy)*.06; const sy=Math.min(scrollY,900);
+      word.style.transform=`translate(calc(-50% + ${-cx*60 - sy*.25}px), calc(-50% + ${-cy*20}px))`;
+      me.style.transform=`translate(calc(-50% + ${cx*24}px), ${sy*.08}px)`}
+    requestAnimationFrame(tick)};
   tick();
 }
 
 /* cursor */
 const cur=$('#cur'), curt=$('#curt');
 if(fine&&!reduce){
-  let x=0,y=0,tx=0,ty=0; cur.style.opacity=1;
-  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY},{passive:true});
-  const loop=()=>{x+=(tx-x)*.2;y+=(ty-y)*.2;cur.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;requestAnimationFrame(loop)}; loop();
+  /* frame-rate independent easing, and the loop sleeps once the dot has caught up with the pointer */
+  let x=-100,y=-100,tx=-100,ty=-100,prev=0,raf=0,first=true;
+  const loop=now=>{const dt=Math.min(64,now-(prev||now))||16; prev=now; const k=1-Math.pow(.65,dt/16.67);
+    x+=(tx-x)*k; y+=(ty-y)*k; cur.style.transform=`translate3d(${x}px,${y}px,0)`;
+    if(Math.abs(tx-x)+Math.abs(ty-y)>.2) raf=requestAnimationFrame(loop); else {raf=0; prev=0}};
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;
+    if(first){first=false;x=tx;y=ty;cur.style.opacity=1}
+    if(!raf) raf=requestAnimationFrame(loop)},{passive:true});
+  document.addEventListener('pointerleave',()=>cur.style.opacity=0); document.addEventListener('pointerenter',()=>{if(!first)cur.style.opacity=1});
   document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-cur]'); if(t){curt.textContent=t.dataset.cur;cur.classList.add('big')}});
   document.addEventListener('pointerout',e=>{const t=e.target.closest('[data-cur]'); if(t&&!t.contains(e.relatedTarget))cur.classList.remove('big')});
 }
